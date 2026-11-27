@@ -46,6 +46,22 @@
                 <li>CSRF checks, missing X-Frame-Options and CSP header detection.</li>
                 <li>PostgreSQL storage with SQLModel, Docker Compose, and Azure App Service deployment.</li>
             </ul>
+            <h2>Features</h2>
+            <ul class="ticks">
+                <li><strong>Three vulnerability checks:</strong> SQL injection (error-based, boolean-based blind and time-based), reflected and stored XSS, and missing or weak CSRF protection.</li>
+                <li><strong>Authenticated scanning:</strong> log in to the target first (custom login URL, field names and extra fields) so pages behind a login wall get tested too.</li>
+                <li><strong>Background scans with live status:</strong> scans run in a background thread and the interface polls every few seconds, moving through pending, running and completed (or failed with a reason).</li>
+                <li><strong>Clear findings:</strong> each result shows its severity (High, Medium or Low), affected URL, parameter, payload, evidence, a plain-language description and a suggested fix.</li>
+                <li><strong>Accounts:</strong> email and password sign-up or Sign in with Google, and every scan and result is private to its owner.</li>
+                <li><strong>Abuse protection:</strong> an SSRF guard that rejects private and internal targets, plus a per-user hourly scan limit.</li>
+                <li><strong>Safe by design:</strong> payloads are test strings only, scans are capped at 180 seconds and return partial results, and target credentials are used for the session and never stored.</li>
+            </ul>
+            <h2>How a scan works</h2>
+            <ul class="ticks">
+                <li><strong>Crawl:</strong> a breadth-first, multi-threaded crawler stays on the same domain, skips static assets and collects links and forms, including hidden fields.</li>
+                <li><strong>Test:</strong> every form field and URL parameter is probed by the SQL injection, XSS and CSRF scanners.</li>
+                <li><strong>Report:</strong> findings are saved to PostgreSQL and shown ranked by severity.</li>
+            </ul>
             <ul class="tags" aria-label="Tech used"><li>Python</li><li>FastAPI</li><li>SQLModel</li><li>PostgreSQL</li><li>Docker</li></ul>
             <a class="btn btn--small btn--pink" href="https://webguard.sapkotasmriti.com.np" target="_blank" rel="noopener noreferrer">Visit live site →</a>
             <a class="btn btn--small" href="https://github.com/smriti-sapkota/WebGuard" target="_blank" rel="noopener noreferrer">View on GitHub →</a>

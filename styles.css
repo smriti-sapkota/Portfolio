@@ -2302,3 +2302,28 @@ html.lenis body {
 .marquee .work-card .window__media {
     aspect-ratio: 16 / 9;
 }
+
+/* Work and project panels: slightly see-through white, like the About panel */
+.college-box,
+.marquee .work-card {
+    background: rgb(255 255 255 / 0.92);
+}
+
+/* Contact: "Find me elsewhere" sits at the bottom of the say-hi card */
+.contact-grid .card--big {
+    display: flex;
+    flex-direction: column;
+}
+
+.contact-socials-inline {
+    margin-top: auto;
+    padding-top: 20px;
+    display: grid;
+    gap: 12px;
+}
+
+.contact-socials-inline .contact-socials__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
