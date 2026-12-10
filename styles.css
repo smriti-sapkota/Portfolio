@@ -1194,11 +1194,7 @@ code {
     display: none;
     place-items: center;
     overflow: hidden;
-    background-color: var(--sky);
-    background-image:
-        linear-gradient(90deg, rgb(255 255 255 / 0.55) 50%, transparent 50%),
-        linear-gradient(rgb(255 255 255 / 0.55) 50%, transparent 50%);
-    background-size: 64px 64px;
+    background-color: #A1FBEF; /* matches greenblue.png */
 }
 
 html.is-intro .intro {
@@ -1214,29 +1210,26 @@ html.is-intro .intro {
     }
 }
 
-.intro__word {
-    font-family: var(--font-display);
-    font-size: clamp(5rem, 22vw, 17rem);
-    line-height: 1;
-    color: var(--pink-hot);
-    --o: 0.04em;
-    text-shadow:
-        var(--o) 0 0 #fff, calc(var(--o) * -1) 0 0 #fff,
-        0 var(--o) 0 #fff, 0 calc(var(--o) * -1) 0 #fff,
-        calc(var(--o) * 0.7) calc(var(--o) * 0.7) 0 #fff, calc(var(--o) * -0.7) calc(var(--o) * -0.7) 0 #fff,
-        calc(var(--o) * 0.7) calc(var(--o) * -0.7) 0 #fff, calc(var(--o) * -0.7) calc(var(--o) * 0.7) 0 #fff,
-        0.06em 0.07em 0 var(--blue);
+.intro__stage {
+    position: relative;
+    width: min(100vw, calc(100vh * 1513 / 1039));
+    aspect-ratio: 1513 / 1039;
     will-change: transform;
 }
 
-.intro__word .char {
-    display: inline-block;
+/* The artwork is sliced into one clipped copy per letter so each can move on its own */
+.intro__letter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
 }
 
 .intro__fill {
     position: absolute;
     inset: 0;
-    background: var(--pink-hot);
+    background: #A1FBEF;
     opacity: 0;
     pointer-events: none;
 }
