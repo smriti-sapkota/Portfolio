@@ -1,6 +1,6 @@
 // Header: gains a background once scrolled, hides while scrolling down,
 // highlights the section in view, and routes anchor clicks through Lenis.
-export function initNav({ lenis }) {
+export function initNav({ lenis, signal }) {
     const header = document.querySelector('.site-header');
     if (!header) return;
 
@@ -13,8 +13,8 @@ export function initNav({ lenis }) {
         header.classList.toggle('is-hidden', goingDown && y > 160 && !focusInside);
         lastY = y;
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'), { signal });
     onScroll();
 
     const links = [...header.querySelectorAll('.nav a')];
@@ -37,6 +37,7 @@ export function initNav({ lenis }) {
         const section = document.getElementById(id);
         if (section) observer.observe(section);
     });
+    signal?.addEventListener('abort', () => observer.disconnect(), { once: true });
 
     if (!lenis) return;
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
@@ -50,6 +51,6 @@ export function initNav({ lenis }) {
             target.setAttribute('tabindex', '-1');
             target.focus({ preventScroll: true });
             history.replaceState(null, '', id);
-        });
+        }, { signal });
     });
 }

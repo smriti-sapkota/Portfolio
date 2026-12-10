@@ -25,11 +25,13 @@ const SQUASH = [
 const cellPos = (i) => `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function initDino() {
-    document.querySelectorAll('[data-dino]').forEach(mount);
+export function initDino(signal) {
+    document.querySelectorAll('[data-dino]').forEach((host) => mount(host, signal));
 }
 
-function mount(host) {
+function mount(host, signal) {
+    if (host.dataset.dinoBound) return;
+    host.dataset.dinoBound = '1';
     const { directions, reactions } = host.dataset;
     const button = document.createElement('button');
     button.type = 'button';
@@ -84,11 +86,15 @@ function mount(host) {
         window.addEventListener('pointermove', (e) => {
             pointer = { x: e.clientX, y: e.clientY };
             aim();
-        }, { passive: true });
-        window.addEventListener('scroll', aim, { passive: true });
+        }, { passive: true, signal });
+        window.addEventListener('scroll', aim, { passive: true, signal });
     }
 
     let timers = [];
+    signal?.addEventListener('abort', () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+    }, { once: true });
     const boops = { count: 0, at: 0 };
     const later = (ms, next) => timers.push(setTimeout(() => { reaction = next; render(); }, ms));
 

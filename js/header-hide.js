@@ -1,20 +1,10 @@
 import { initMusic } from './music.js';
 import { initFooter } from './footer.js';
+import { initRouter, getPageSignal, initInnerHeaderHide } from './router.js';
 
-// Inner pages: the navbar hides while scrolling down and returns when scrolling up.
-// Also adds the same music button the home page has.
+// Inner pages: mounts the persistent music player & soft router at root,
+// adds the shared footer, and hides the navbar while scrolling down.
 initMusic();
+initRouter();
 initFooter();
-
-const header = document.querySelector('.site-header');
-if (header) {
-    let lastY = window.scrollY;
-    window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        const goingDown = y > lastY;
-        const focusInside = header.contains(document.activeElement);
-        header.classList.toggle('is-hidden', goingDown && y > 120 && !focusInside);
-        lastY = y;
-    }, { passive: true });
-    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
-}
+initInnerHeaderHide(getPageSignal());

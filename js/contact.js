@@ -1,9 +1,12 @@
 import { initMessageForm } from './message.js';
 import { initDino } from './dino.js';
 import { initDinoGame } from './dino-game.js';
+import { getPageSignal } from './router.js';
 
 function initCopyButtons() {
     document.querySelectorAll('[data-copy]').forEach((button) => {
+        if (button.dataset.copyBound) return;
+        button.dataset.copyBound = '1';
         const status = button.parentElement.querySelector('.copy-status');
         button.addEventListener('click', async () => {
             try {
@@ -17,7 +20,11 @@ function initCopyButtons() {
     });
 }
 
-initCopyButtons();
-initMessageForm();
-initDino();
-initDinoGame();
+export function initContact(signal) {
+    initCopyButtons();
+    initMessageForm();
+    initDino(signal);
+    initDinoGame(signal);
+}
+
+initContact(getPageSignal());

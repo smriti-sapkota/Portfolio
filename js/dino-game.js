@@ -8,10 +8,11 @@ const ROUNDS = 10;
 const HAPPY = ['heart', 'sparkle', 'delighted'];
 const BEST_KEY = 'dino-says-best';
 
-export function initDinoGame() {
+export function initDinoGame(signal) {
     const panel = document.querySelector('.dino-game');
     const host = document.querySelector('[data-dino]');
-    if (!panel || !host) return;
+    if (!panel || !host || panel.dataset.dinoGameBound) return;
+    panel.dataset.dinoGameBound = '1';
 
     const startBtn = panel.querySelector('.dino-game__start');
     const status = panel.querySelector('.dino-game__status');
@@ -120,7 +121,12 @@ export function initDinoGame() {
         if (!dir) return;
         e.preventDefault();
         resolve(dir);
-    });
+    }, { signal });
+    signal?.addEventListener('abort', () => {
+        playing = false;
+        accepting = false;
+        clearTimeout(timer);
+    }, { once: true });
     startBtn.addEventListener('click', start);
     setPad(false);
     status.textContent = `Press start, then click or use arrow keys (Q E Z C for diagonals).${bestText()}`;

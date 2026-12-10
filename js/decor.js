@@ -1,5 +1,5 @@
 // Floating decor parallax and a small pixel-sparkle pointer trail.
-export function initDecor() {
+export function initDecor({ signal } = {}) {
     document.querySelectorAll('[data-speed]').forEach((el) => {
         const speed = parseFloat(el.dataset.speed) || 0.5;
         gsap.to(el, {
@@ -16,11 +16,11 @@ export function initDecor() {
     });
 
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        initTrail();
+        initTrail({ signal });
     }
 }
 
-function initTrail() {
+function initTrail({ signal } = {}) {
     const colors = ['#E2458F', '#6FA8F5', '#F2C94C', '#FF9ACB'];
     const pool = Array.from({ length: 14 }, () => {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -30,6 +30,13 @@ function initTrail() {
         document.body.appendChild(svg);
         return svg;
     });
+
+    signal?.addEventListener('abort', () => {
+        pool.forEach((el) => {
+            gsap.killTweensOf(el);
+            el.remove();
+        });
+    }, { once: true });
 
     let index = 0;
     let last = 0;
@@ -59,5 +66,5 @@ function initTrail() {
             duration: 0.8,
             ease: 'power2.out',
         });
-    }, { passive: true });
+    }, { passive: true, signal });
 }

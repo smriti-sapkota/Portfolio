@@ -3,7 +3,8 @@ const ENDPOINT = 'https://formsubmit.co/ajax/sapkotasmriti56@gmail.com';
 
 export function initMessageForm() {
     const form = document.querySelector('.message-form');
-    if (!form) return;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
     const status = form.querySelector('.message-form__status');
     const button = form.querySelector('button[type="submit"]');
 

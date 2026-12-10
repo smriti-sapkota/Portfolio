@@ -1,6 +1,9 @@
 // A little butterfly that flutters around the page, landing on flowers, text and
 // other components for a while before taking off again.
-export function initButterfly() {
+const base = new URL('../', import.meta.url).href;
+
+export function initButterfly({ signal } = {}) {
+    if (signal?.aborted) return;
     const SIZE = 36;
     const SELECTORS = {
         flower: '.deco[src*="flower"]',
@@ -12,7 +15,7 @@ export function initButterfly() {
     const root = document.createElement('div');
     root.className = 'bfly';
     root.setAttribute('aria-hidden', 'true');
-    root.innerHTML = '<div class="bfly__flap"><img src="assets/img/pixel_art/butterfly.png" alt="" width="64" height="64"></div>';
+    root.innerHTML = `<div class="bfly__flap"><img src="${base}assets/img/pixel_art/butterfly.png" alt="" width="64" height="64"></div>`;
     document.body.appendChild(root);
     const flap = root.firstElementChild;
 
@@ -101,7 +104,10 @@ export function initButterfly() {
         rest = { target, until: performance.now() + rnd(2500, 7000) };
     }
 
+    let rafId = 0;
+
     function frame(now) {
+        if (signal?.aborted) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         let vx = 0;
@@ -154,9 +160,14 @@ export function initButterfly() {
         const s = flapMin + (1 - flapMin) * (0.5 + 0.5 * Math.cos(flapPhase));
         flap.style.transform = `scaleX(${s.toFixed(3)})`;
         root.style.transform = `translate(${(x - SIZE / 2).toFixed(1)}px, ${(y - SIZE / 2).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
-        requestAnimationFrame(frame);
+        rafId = requestAnimationFrame(frame);
     }
 
+    signal?.addEventListener('abort', () => {
+        cancelAnimationFrame(rafId);
+        root.remove();
+    }, { once: true });
+
     takeOff();
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
 }

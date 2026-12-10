@@ -13,8 +13,8 @@
  * it will cover the snake; give that section a transparent background (or set BEHIND:false
  * below to draw the snake above content instead).
  */
-(function () {
-  "use strict";
+export function initScrollSnake({ signal } = {}) {
+  if (signal?.aborted) return;
 
   /* ───────────── CONFIG ───────────── */
   var CONFIG = {
@@ -154,6 +154,9 @@
   }
 
   function injectSVG() {
+    layers = [];
+    state = { W: 0, H: 0, L: 0, body: 0, p: 0 };
+    tween = null;
     svg = document.createElementNS(NS, "svg");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
@@ -225,6 +228,7 @@
 
   /* ───────────── INIT ───────────── */
   function start() {
+    if (signal?.aborted) return;
     var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     if (mq.matches) {
@@ -234,11 +238,16 @@
       var rt;
       window.addEventListener("resize", function () {
         clearTimeout(rt); rt = setTimeout(function () { layout(); render(0.42); }, 120);
-      });
+      }, { signal });
+      signal?.addEventListener("abort", function () {
+        clearTimeout(rt);
+        if (svg) svg.remove();
+      }, { once: true });
       return;
     }
 
     ensureGSAP().then(function () {
+      if (signal?.aborted) return;
       var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
       gsap.registerPlugin(ScrollTrigger);
       injectSVG();
@@ -271,7 +280,7 @@
           lastW = w; lastH = h;
           layout();
         }, 120);
-      });
+      }, { signal });
 
       // If the user switches reduced-motion on later, stop driving the snake.
       var onChange = function (e) {
@@ -281,16 +290,23 @@
           render(0.42);
         }
       };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      if (mq.addEventListener) mq.addEventListener("change", onChange, { signal });
       else if (mq.addListener) mq.addListener(onChange);
+
+      signal?.addEventListener("abort", function () {
+        clearTimeout(timer);
+        if (tween && tween.scrollTrigger) tween.scrollTrigger.kill();
+        if (tween) tween.kill();
+        if (svg) svg.remove();
+      }, { once: true });
     }).catch(function (err) {
       if (window.console) console.warn("[scroll-snake]", err.message);
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", start, { once: true, signal });
   } else {
     start();
   }
-})();
+}

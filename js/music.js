@@ -1,20 +1,46 @@
 // Chill lo-fi loop generated live with the Web Audio API (no audio file needed).
-// Browsers block autoplay, so it starts only when the visitor taps the button.
+// Mounted once at the root level as a singleton so the audio instance and button
+// persist seamlessly across route changes without restarting or duplicating.
+const GLOBAL_KEY = '__portfolioMusic';
+
 export function initMusic() {
-    const btn = document.createElement('button');
+    if (window[GLOBAL_KEY]) {
+        window[GLOBAL_KEY].ensureMounted();
+        return window[GLOBAL_KEY];
+    }
+
+    const existingBtn = document.querySelector('.music-btn');
+    const btn = existingBtn || document.createElement('button');
     btn.className = 'music-btn';
     btn.type = 'button';
     btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', 'Play chill music');
     btn.innerHTML = '<span class="music-btn__icon" aria-hidden="true">♪</span><span class="music-btn__text">music</span>';
-    document.body.appendChild(btn);
+    if (!btn.isConnected && document.body) {
+        document.body.appendChild(btn);
+    }
 
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { btn.hidden = true; return; }
+    if (!AC) {
+        btn.hidden = true;
+        const noop = {
+            btn,
+            isPlaying: () => false,
+            start: () => {},
+            stop: () => {},
+            toggle: () => {},
+            ensureMounted: () => {
+                if (!btn.isConnected && document.body) document.body.appendChild(btn);
+            },
+        };
+        window[GLOBAL_KEY] = noop;
+        return noop;
+    }
 
     let ctx = null;
     let master = null;
     let timer = null;
+    let suspendTimer = null;
     let nextTime = 0;
     let step = 0;
     let on = false;
@@ -87,7 +113,15 @@ export function initMusic() {
         }
     }
 
+    function syncButton() {
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? 'Pause chill music' : 'Play chill music');
+        btn.classList.toggle('is-on', on);
+    }
+
     function start() {
+        clearTimeout(suspendTimer);
+        clearInterval(timer);
         if (!ctx) {
             ctx = new AC();
             master = ctx.createGain();
@@ -98,25 +132,56 @@ export function initMusic() {
             master.connect(lp).connect(ctx.destination);
         }
         ctx.resume();
-        nextTime = ctx.currentTime + 0.1;
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1.5);
+        const now = ctx.currentTime;
+        nextTime = Math.max(nextTime, now + 0.1);
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0.5, now + 1.5);
         pump();
         timer = setInterval(pump, 400);
     }
 
     function stop() {
         clearInterval(timer);
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
-        setTimeout(() => { if (!on) ctx.suspend(); }, 700);
+        timer = null;
+        if (!ctx || !master) return;
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0, now + 0.6);
+        clearTimeout(suspendTimer);
+        suspendTimer = setTimeout(() => {
+            if (!on && ctx && ctx.state === 'running') ctx.suspend();
+        }, 700);
     }
 
-    btn.addEventListener('click', () => {
-        on = !on;
+    function setPlaying(next) {
+        on = Boolean(next);
         on ? start() : stop();
-        btn.setAttribute('aria-pressed', String(on));
-        btn.setAttribute('aria-label', on ? 'Pause chill music' : 'Play chill music');
-        btn.classList.toggle('is-on', on);
-    });
+        syncButton();
+    }
+
+    function ensureMounted() {
+        if (!btn.isConnected && document.body) {
+            document.body.appendChild(btn);
+        }
+        document.querySelectorAll('.music-btn').forEach((el) => {
+            if (el !== btn) el.remove();
+        });
+        syncButton();
+    }
+
+    btn.addEventListener('click', () => setPlaying(!on));
+
+    const controller = {
+        btn,
+        isPlaying: () => on,
+        start: () => setPlaying(true),
+        stop: () => setPlaying(false),
+        toggle: () => setPlaying(!on),
+        ensureMounted,
+    };
+
+    window[GLOBAL_KEY] = controller;
+    return controller;
 }
