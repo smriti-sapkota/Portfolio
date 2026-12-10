@@ -698,46 +698,119 @@ code {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: clamp(10px, 2vw, 0px);
+    align-items: center;
+    gap: 22px;
+    width: min(100%, 920px);
 }
 
 .sticker {
-    --bg: var(--sky);
+    --lip: #FF7A1A;
+    --tile-bg: #FFE7D6;
+    --card-bg: #FFFFFF;
+    --card-border: rgb(42 35 82 / 0.1);
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: clamp(150px, 22vw, 220px);
-    padding: 12px 12px 14px;
-    background: var(--bg);
-    border: 5px solid var(--white);
-    outline: 2.5px solid var(--ink);
-    border-radius: 8px;
-    box-shadow: 6px 8px 0 rgb(42 35 82 / 0.18);
+    align-items: flex-start;
+    text-align: left;
+    width: clamp(236px, 28vw, 276px);
+    padding: 20px 22px 22px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: 0 5px 0 var(--lip), 0 12px 26px rgb(42 35 82 / 0.08);
     rotate: var(--tilt);
-    font-family: var(--font-round);
-    font-weight: 600;
-    font-size: 0.98rem;
-    line-height: 1.2;
-    transition: rotate 0.4s var(--ease-back), translate 0.4s var(--ease-back);
-}
-
-.sticker + .sticker {
-    margin-left: clamp(-28px, -2vw, 0px);
+    transition: rotate 0.35s var(--ease-back), translate 0.35s var(--ease-back), box-shadow 0.3s var(--ease-out);
 }
 
 .sticker:hover {
-    rotate: calc(var(--tilt) * -1);
+    rotate: 0deg;
     translate: 0 -8px;
     z-index: 2;
 }
 
-.sticker--butter { --bg: var(--butter); }
-.sticker--pink { --bg: var(--pink-soft); }
+.sticker--dev {
+    --lip: #FF7A1A;
+    --tile-bg: #FFE7D6;
+}
 
-.sticker .doodle {
+.sticker--ai {
+    --lip: #EA1E79;
+    --tile-bg: #FFDCEB;
+    --card-bg: linear-gradient(155deg, #FFFDF9 0%, #FFF1F7 100%);
+    --card-border: rgb(234 30 121 / 0.35);
+    translate: 0 -8px;
+}
+
+.sticker--ai:hover {
+    translate: 0 -16px;
+}
+
+.sticker--oss {
+    --lip: #1EA855;
+    --tile-bg: #E2F5E8;
+}
+
+.sticker__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
     width: 100%;
-    height: auto;
+    margin-bottom: 16px;
+}
+
+.sticker__icon-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sticker__tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--tile-bg);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.sticker__sparkles {
+    display: block;
+    flex-shrink: 0;
+}
+
+.sticker__arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #F3F4F6;
+    color: #3D3856;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 0.25s var(--ease-out);
+}
+
+.sticker:hover .sticker__arrow {
+    transform: translate(1px, -1px);
+}
+
+.sticker__title {
+    font-family: var(--font-round);
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: #1F1938;
+    margin-bottom: 4px;
+}
+
+.sticker__desc {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #5D5678;
 }
 
 /* ---------- Work ---------- */
@@ -1350,15 +1423,16 @@ html.lenis body {
     }
 
     .sticker {
-        width: calc(50% - 10px);
+        width: 100%;
+        max-width: 310px;
     }
 
-    .sticker + .sticker {
-        margin-left: 0;
+    .sticker--ai {
+        translate: none;
     }
 
     .stickers {
-        gap: 14px 10px;
+        gap: 16px;
     }
 
     .deco:nth-child(n+5) {
