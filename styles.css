@@ -1879,12 +1879,85 @@ html.lenis body {
 
 /* Full About page: text can be tall, so the photo stays beside it */
 .work-page--wide .about {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(22px, 3vw, 32px);
     align-items: start;
 }
 
+.work-page--wide .about__row {
+    display: grid;
+    gap: 20px;
+}
+
+.work-page--wide .about__intro {
+    display: grid;
+    gap: 16px;
+}
+
+.work-page--wide .about__row--bio,
+.work-page--wide .about__row--focus,
+.work-page--wide .about__row--bottom {
+    padding-top: 20px;
+    border-top: 2px dashed var(--sky);
+}
+
+.work-page--wide .about__row--bio {
+    gap: 14px;
+}
+
+.work-page--wide .about__row--focus {
+    align-items: center;
+}
+
+.work-page--wide .about__row--bottom {
+    gap: 18px;
+}
+
 .work-page--wide .polaroid {
-    position: sticky;
-    top: 110px;
+    position: relative;
+    top: auto;
+    width: min(100%, 275px);
+    margin: 10px auto 4px;
+}
+
+.work-page--wide .polaroid img {
+    display: block;
+}
+
+.work-page--wide .polaroid--sunny {
+    rotate: -2deg;
+    box-shadow: 8px 8px 0 var(--pink);
+}
+
+.work-page--wide .polaroid--work {
+    rotate: 2.5deg;
+    box-shadow: 8px 8px 0 var(--blue);
+}
+
+@media (min-width: 780px) {
+    .work-page--wide .about__row--intro {
+        grid-template-columns: 280px 1fr;
+        align-items: center;
+        gap: clamp(24px, 4vw, 44px);
+    }
+
+    .work-page--wide .about__row--focus {
+        grid-template-columns: 1fr 270px;
+        align-items: center;
+        gap: clamp(24px, 4vw, 44px);
+    }
+
+    .work-page--wide .polaroid {
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .work-page--wide .about__row--bio,
+    .work-page--wide .about__row--focus,
+    .work-page--wide .about__row--bottom {
+        padding-top: 22px;
+    }
 }
 
 /* Looping Work cards: pink, neon green and yellow shadows */
@@ -2302,14 +2375,14 @@ html.lenis body {
     background: rgb(255 255 255 / 0.92);
 }
 
-/* Contact: "Find me elsewhere" sits at the bottom of the say-hi card */
+/* Contact: "Find me elsewhere" stacks vertically below the message form */
 .contact-grid .card--big {
     display: flex;
     flex-direction: column;
 }
 
 .contact-socials-inline {
-    margin-top: auto;
+    margin-top: 24px;
     padding-top: 20px;
     display: grid;
     gap: 12px;
@@ -2317,6 +2390,132 @@ html.lenis body {
 
 .contact-socials-inline .contact-socials__list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
+    max-width: 14rem;
+}
+
+.contact-socials-inline .contact-socials__list .btn {
+    width: 100%;
+    justify-content: center;
+}
+
+/* About: "The human behind the code" personality windows */
+.work-page--wide > .human-section {
+    width: 100%;
+}
+
+.human-section {
+    margin-top: clamp(20px, 3vw, 40px);
+    display: grid;
+    gap: 28px;
+}
+
+.human-section__head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+.human-section__title {
+    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.4rem);
+    line-height: 1.05;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25em;
+}
+
+.human-grid {
+    display: grid;
+    gap: 24px;
+    align-items: stretch;
+}
+
+@media (min-width: 780px) {
+    .human-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.window--mint {
+    --accent: var(--mint);
+}
+
+.human-card {
+    display: flex;
+    flex-direction: column;
+    background: rgb(255 255 255 / 0.92);
+}
+
+.human-card .window__bar {
+    justify-content: flex-start;
+}
+
+.human-card__badge {
+    margin-left: auto;
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--ink);
+}
+
+.human-card--butter .human-card__badge { background: var(--butter); }
+.human-card--nope .human-card__badge { background: var(--sky); }
+.human-card--bugs .human-card__badge { background: var(--mint); }
+
+.human-card .window__body {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+}
+
+.human-card .window__body h3 {
+    color: var(--ink);
+}
+
+.human-card .ticks {
+    margin: 0;
+    gap: 10px;
+}
+
+.human-card--butter .ticks li::before {
+    background: #E8BA24;
+}
+
+.human-card--nope .ticks li::before {
+    background: var(--blue-deep);
+    clip-path: polygon(0 14%, 14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%, 86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%);
+}
+
+.human-card--bugs .ticks li::before {
+    background: #22A898;
+}
+
+.human-outro {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+.human-outro__pill {
+    display: inline-block;
+    font-family: var(--font-round);
+    font-weight: 700;
+    font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.25rem);
+    padding: 12px 24px;
+    background: var(--butter);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: 999px;
+    box-shadow: 5px 5px 0 var(--pink);
+    transform: rotate(-1deg);
 }
