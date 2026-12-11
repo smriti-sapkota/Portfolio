@@ -11,7 +11,9 @@ export function initReveals() {
     const heroFadeTargets = ['.hero__hello', '.hero__sub', '.hero__cta'].filter((s) => document.querySelector(s));
     if (heroFadeTargets.length) gsap.set(heroFadeTargets, { y: 20, opacity: 0 });
     gsap.set('.hero .sticker', { y: 48, opacity: 0 });
-    gsap.set('.hero .deco', { scale: 0, opacity: 0 });
+    if (document.querySelector('.hero .deco')) {
+        gsap.set('.hero .deco', { scale: 0, opacity: 0 });
+    }
     const scribble = document.querySelector('.scribble path');
     if (scribble) {
         const len = scribble.getTotalLength();
@@ -92,7 +94,9 @@ export function playHero() {
             ease: 'back.out(1.4)',
             stagger: 0.1,
             clearProps: 'transform',
-        }, '<0.1')
-        .to('.hero .deco', { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(3)', stagger: 0.06 }, '<0.2');
+        }, '<0.1');
+    if (document.querySelector('.hero .deco')) {
+        tl.to('.hero .deco', { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(3)', stagger: 0.06 }, '<0.2');
+    }
     return tl;
 }

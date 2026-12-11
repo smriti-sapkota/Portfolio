@@ -640,9 +640,9 @@ code {
 
 .hero {
     overflow: clip;
-    gap: clamp(24px, 3.2vw, 38px);
-    padding-top: clamp(128px, 14vh, 160px);
-    padding-bottom: 48px;
+    gap: clamp(14px, 2.5svh, 28px);
+    padding-top: clamp(72px, 9.5svh, 96px);
+    padding-bottom: clamp(10px, 2svh, 24px);
 }
 
 .hero__inner {
@@ -651,16 +651,21 @@ code {
     align-items: center;
 }
 
+.hero__hello {
+    font-size: clamp(0.88rem, 1.65svh, 1.05rem);
+    margin-bottom: clamp(8px, 1.6svh, 16px);
+}
+
 .hero__title {
     font-family: var(--font-round);
     font-weight: 500;
-    font-size: clamp(1.9rem, 1.1rem + 3.4vw, 3.55rem);
-    line-height: 1.24;
+    font-size: clamp(1.8rem, min(1.2rem + 3.6vw, 7.8svh), 4.4rem);
+    line-height: 1.18;
     letter-spacing: -0.01em;
 }
 
 .hero__title .sticker-text {
-    font-size: 1.22em;
+    font-size: 1.25em;
     vertical-align: -0.06em;
 }
 
@@ -689,29 +694,34 @@ code {
 }
 
 .hero__sub {
-    max-width: 34rem;
-    margin-top: 14px;
-    font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1.02rem);
-    line-height: 1.5;
+    max-width: 42rem;
+    margin-top: clamp(10px, 1.8svh, 20px);
+    font-size: clamp(0.95rem, min(0.88rem + 0.35vw, 2.45svh), 1.24rem);
+    line-height: 1.46;
     color: var(--ink-soft);
-    background: rgb(255 255 255 / 0.72);
+    background: rgb(255 255 255 / 0.78);
     border-radius: 8px;
-    padding: 5px 12px;
+    padding: clamp(6px, 1.1svh, 10px) 18px;
 }
 
 .hero__cta {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin-top: 18px;
+    gap: 14px;
+    margin-top: clamp(12px, 2svh, 22px);
+}
+
+.hero__cta .btn {
+    font-size: clamp(0.94rem, 1.85svh, 1.06rem);
+    padding: 0.8em 1.45em;
 }
 
 .stickers {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    width: min(100%, 820px);
+    gap: clamp(14px, 2vw, 22px);
+    width: min(100%, 980px);
 }
 
 .sticker {
@@ -726,10 +736,10 @@ code {
     gap: 14px;
     text-align: left;
     width: 100%;
-    padding: 14px 18px;
+    padding: clamp(12px, 2svh, 20px) clamp(16px, 2vw, 24px);
     background: var(--card-bg);
     border: 1.5px solid var(--card-border);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: 0 4px 0 var(--lip), 0 8px 20px rgb(42 35 82 / 0.08);
     transition: translate 0.3s var(--ease-back), box-shadow 0.25s var(--ease-out);
 }
@@ -756,9 +766,9 @@ code {
 }
 
 .sticker__tile {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: clamp(42px, 5.8svh, 52px);
+    height: clamp(42px, 5.8svh, 52px);
+    border-radius: 12px;
     background: var(--tile-bg);
     display: grid;
     place-items: center;
@@ -768,7 +778,7 @@ code {
 .sticker__title {
     font-family: var(--font-round);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: clamp(1rem, min(0.95rem + 0.35vw, 2.45svh), 1.24rem);
     line-height: 1.2;
     color: #1F1938;
 }
@@ -1365,8 +1375,18 @@ html.lenis body {
 @media (max-width: 720px) {
     .stickers {
         grid-template-columns: 1fr;
-        max-width: 310px;
+        max-width: 300px;
+        gap: 10px;
+    }
+
+    .sticker {
+        padding: 10px 14px;
         gap: 12px;
+    }
+
+    .sticker__tile {
+        width: 34px;
+        height: 34px;
     }
 }
 
