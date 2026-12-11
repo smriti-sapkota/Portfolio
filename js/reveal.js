@@ -10,6 +10,9 @@ export function initReveals() {
     }
     const heroFadeTargets = ['.hero__hello', '.hero__sub', '.hero__cta'].filter((s) => document.querySelector(s));
     if (heroFadeTargets.length) gsap.set(heroFadeTargets, { y: 20, opacity: 0 });
+    if (document.querySelector('.hero__photo')) {
+        gsap.set('.hero__photo', { y: 24, scale: 0.94, opacity: 0 });
+    }
     gsap.set('.hero .sticker', { y: 48, opacity: 0 });
     if (document.querySelector('.hero .deco')) {
         gsap.set('.hero .deco', { scale: 0, opacity: 0 });
@@ -86,8 +89,18 @@ export function playHero() {
     if (document.querySelector('.scribble path')) {
         tl.to('.scribble path', { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '<0.2');
     }
-    tl.to(['.hero__sub', '.hero__cta'], { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, '<0.1')
-        .to('.hero .sticker', {
+    tl.to(['.hero__sub', '.hero__cta'], { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, '<0.1');
+    if (document.querySelector('.hero__photo')) {
+        tl.to('.hero__photo', {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'back.out(1.4)',
+            clearProps: 'transform',
+        }, '<0.05');
+    }
+    tl.to('.hero .sticker', {
             y: 0,
             opacity: 1,
             duration: 0.8,

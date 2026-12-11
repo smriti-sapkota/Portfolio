@@ -6,6 +6,11 @@
     <meta name="robots" content="noindex">
     <title>Style guide | Smriti Sapkota</title>
     <link rel="stylesheet" href="styles.css">
+    <script>try{if(localStorage.getItem('portfolio-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+    <script type="module">
+        import { initTheme } from './js/theme.js';
+        initTheme();
+    </script>
     <style>
         .sg { max-width: 1100px; margin: 0 auto; padding: 48px var(--gutter) 96px; display: grid; gap: 40px; }
         .sg h2 { font-family: var(--font-pixel); font-weight: 600; font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--pink-deep); margin-bottom: 14px; }

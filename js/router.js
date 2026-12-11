@@ -1,5 +1,6 @@
 // Root-level soft navigation router so the persistent music player and its
 // AudioContext stay mounted and uninterrupted across all portfolio page transitions.
+import { initTheme } from './theme.js';
 import { initMusic } from './music.js';
 import { initFooter } from './footer.js';
 
@@ -113,6 +114,7 @@ function ensureRouter() {
                 document.head.appendChild(currTheme);
             }
             currTheme.content = nextTheme.content;
+            currTheme.dataset.lightContent = nextTheme.content;
         }
         const nextIcon = incomingDoc.querySelector('link[rel="icon"]');
         const currIcon = document.querySelector('link[rel="icon"]');
@@ -174,6 +176,7 @@ function ensureRouter() {
         }
 
         music.ensureMounted();
+        initTheme();
     }
 
     function scrollAfterNav(hash) {
@@ -285,6 +288,7 @@ function ensureRouter() {
 }
 
 export function initRouter() {
+    initTheme();
     initMusic();
     return ensureRouter();
 }
