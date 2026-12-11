@@ -2,6 +2,7 @@
 // Mounted once at the root level as a singleton so the audio instance and button
 // persist seamlessly across route changes without restarting or duplicating.
 const GLOBAL_KEY = '__portfolioMusic';
+const base = new URL('../', import.meta.url).href;
 
 export function initMusic() {
     if (window[GLOBAL_KEY]) {
@@ -15,7 +16,12 @@ export function initMusic() {
     btn.type = 'button';
     btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', 'Play chill music');
-    btn.innerHTML = '<span class="music-btn__icon" aria-hidden="true">♪</span><span class="music-btn__text">music</span>';
+    btn.title = 'Play chill music';
+    btn.innerHTML = [
+        `<img class="music-btn__img music-btn__box" src="${base}assets/img/music.png" alt="" width="80" height="68" decoding="async">`,
+        `<img class="music-btn__img music-btn__note music-btn__note--1" src="${base}assets/img/music.png" alt="" width="80" height="68" decoding="async">`,
+        `<img class="music-btn__img music-btn__note music-btn__note--2" src="${base}assets/img/music.png" alt="" width="80" height="68" decoding="async">`,
+    ].join('');
     if (!btn.isConnected && document.body) {
         document.body.appendChild(btn);
     }
@@ -114,8 +120,10 @@ export function initMusic() {
     }
 
     function syncButton() {
+        const label = on ? 'Pause chill music' : 'Play chill music';
         btn.setAttribute('aria-pressed', String(on));
-        btn.setAttribute('aria-label', on ? 'Pause chill music' : 'Play chill music');
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
         btn.classList.toggle('is-on', on);
     }
 

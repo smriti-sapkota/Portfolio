@@ -1,14 +1,17 @@
-// A little butterfly that flutters around the page, landing on flowers, text and
-// other components for a while before taking off again.
+// A little butterfly that flutters around the hero section, landing on hero
+// flowers, text and components for a while before taking off again.
 const base = new URL('../', import.meta.url).href;
 
 export function initButterfly({ signal } = {}) {
     if (signal?.aborted) return;
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+
     const SIZE = 36;
     const SELECTORS = {
         flower: '.deco[src*="flower"]',
-        text: 'h1, h2, h3, .about__lead, .pixel-bubble',
-        component: '.sticker, .btn, .quickfact, .nav a, .window, .feature, .footer a',
+        text: 'h1, .hero__hello, .hero__sub',
+        component: '.sticker, .btn',
     };
     const WEIGHTS = [['flower', 0.35], ['text', 0.35], ['component', 0.3]];
 
@@ -16,7 +19,7 @@ export function initButterfly({ signal } = {}) {
     root.className = 'bfly';
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML = `<div class="bfly__flap"><img src="${base}assets/img/pixel_art/butterfly.png" alt="" width="64" height="64"></div>`;
-    document.body.appendChild(root);
+    hero.appendChild(root);
     const flap = root.firstElementChild;
 
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -24,8 +27,9 @@ export function initButterfly({ signal } = {}) {
     const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     const easeOut = (t) => 1 - Math.pow(1 - t, 2.2);
 
+    const heroBox = () => hero.getBoundingClientRect();
     let x = -80;
-    let y = rnd(innerHeight * 0.2, innerHeight * 0.7);
+    let y = rnd(hero.clientHeight * 0.2, hero.clientHeight * 0.7);
     let lean = 0;
     let state = 'fly';
     let fly = null;
@@ -34,11 +38,20 @@ export function initButterfly({ signal } = {}) {
     let last = performance.now();
 
     function visible(el) {
+        const hb = heroBox();
         const r = el.getBoundingClientRect();
         if (r.width < 16 || r.height < 8) return null;
-        if (r.top < 70 || r.bottom > innerHeight - 60) return null;
+        const top = r.top - hb.top;
+        const bottom = r.bottom - hb.top;
+        if (top < 70 || bottom > hb.height - 40) return null;
         if (parseFloat(getComputedStyle(el).opacity) < 0.6) return null;
-        return r;
+        return {
+            left: r.left - hb.left,
+            top,
+            width: r.width,
+            height: r.height,
+            hb,
+        };
     }
 
     function chooseKind() {
@@ -52,7 +65,7 @@ export function initButterfly({ signal } = {}) {
     function pickTarget(exclude) {
         const order = [chooseKind(), 'flower', 'text', 'component'];
         for (const kind of order) {
-            const list = [...document.querySelectorAll(SELECTORS[kind])].filter((el) => el !== exclude && visible(el));
+            const list = [...hero.querySelectorAll(SELECTORS[kind])].filter((el) => el !== exclude && visible(el));
             if (list.length) {
                 return { el: list[Math.floor(Math.random() * list.length)], kind, fx: rnd(0.12, 0.88) };
             }
@@ -60,7 +73,7 @@ export function initButterfly({ signal } = {}) {
         return null;
     }
 
-    // Where the butterfly's centre should be when sitting on this target (viewport px).
+    // Where the butterfly's centre should be when sitting on this target (hero-local px).
     function targetPos(t) {
         const r = visible(t.el);
         if (!r) return null;
@@ -70,22 +83,29 @@ export function initButterfly({ signal } = {}) {
             const range = document.createRange();
             range.selectNodeContents(t.el);
             const tr = range.getBoundingClientRect();
-            if (tr.width > 10) box = tr;
+            if (tr.width > 10) {
+                box = {
+                    left: tr.left - r.hb.left,
+                    top: tr.top - r.hb.top,
+                    width: tr.width,
+                };
+            }
         }
         return { x: box.left + box.width * t.fx, y: box.top - SIZE * 0.22 };
+    }
+
+    function randomHeroPoint() {
+        const w = Math.max(200, hero.clientWidth);
+        const h = Math.max(240, hero.clientHeight);
+        return { x: rnd(40, w - 40), y: rnd(90, h - 60) };
     }
 
     function takeOff() {
         const free = Math.random() < 0.3;
         const target = free ? null : pickTarget(rest && rest.target.el);
         let from = { x, y };
-        let to;
-        if (target) {
-            to = targetPos(target);
-        } else {
-            to = { x: rnd(40, innerWidth - 40), y: rnd(90, innerHeight - 100) };
-        }
-        if (!to) { to = { x: rnd(40, innerWidth - 40), y: rnd(90, innerHeight - 100) }; }
+        let to = target ? targetPos(target) : randomHeroPoint();
+        if (!to) to = randomHeroPoint();
         const dist = Math.hypot(to.x - from.x, to.y - from.y);
         fly = {
             t0: performance.now(),
@@ -140,7 +160,7 @@ export function initButterfly({ signal } = {}) {
             if (u >= 1) {
                 if (fly.target) land(fly.target);
                 else if (Math.random() < 0.5) takeOff();
-                else land(pickTarget(null) || { el: document.body, kind: 'free', fx: 0.5, free: true });
+                else land(pickTarget(null) || { el: hero, kind: 'free', fx: 0.5, free: true });
             }
         } else if (state === 'rest' && rest) {
             const end = rest.target.free ? null : targetPos(rest.target);

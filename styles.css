@@ -243,12 +243,13 @@ code {
    --chip (0 to 1) sweeps it in from the left */
 .chip {
     color: inherit;
-    padding: 0 0.18em;
-    border-radius: 0.18em;
+    background-color: transparent;
+    padding: 0.02em 0.24em;
+    border-radius: 0.28em;
     background-image: linear-gradient(var(--chip-bg, var(--butter)), var(--chip-bg, var(--butter)));
     background-repeat: no-repeat;
-    background-position: 0 70%;
-    background-size: calc(var(--chip, 1) * 100%) 86%;
+    background-position: 0 0;
+    background-size: calc(var(--chip, 1) * 100%) 100%;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 }
@@ -619,6 +620,10 @@ code {
     image-rendering: pixelated;
 }
 
+.hero .deco {
+    width: calc(var(--s, 28px) * 1.45);
+}
+
 .section,
 .hero {
     position: relative;
@@ -633,6 +638,13 @@ code {
     text-align: center;
 }
 
+.hero {
+    overflow: clip;
+    gap: clamp(24px, 3.2vw, 38px);
+    padding-top: 96px;
+    padding-bottom: 48px;
+}
+
 .hero__inner {
     display: flex;
     flex-direction: column;
@@ -642,14 +654,14 @@ code {
 .hero__title {
     font-family: var(--font-round);
     font-weight: 500;
-    font-size: var(--fs-hero);
-    line-height: 1.22;
+    font-size: clamp(1.9rem, 1.1rem + 3.4vw, 3.55rem);
+    line-height: 1.24;
     letter-spacing: -0.01em;
 }
 
 .hero__title .sticker-text {
-    font-size: 1.35em;
-    vertical-align: -0.08em;
+    font-size: 1.22em;
+    vertical-align: -0.06em;
 }
 
 .line {
@@ -677,30 +689,29 @@ code {
 }
 
 .hero__sub {
-    max-width: 36rem;
-    margin-top: 18px;
-    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+    max-width: 34rem;
+    margin-top: 14px;
+    font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1.02rem);
+    line-height: 1.5;
     color: var(--ink-soft);
-    background: rgb(255 255 255 / 0.8);
+    background: rgb(255 255 255 / 0.72);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 5px 12px;
 }
 
 .hero__cta {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 14px;
-    margin-top: 26px;
+    gap: 12px;
+    margin-top: 18px;
 }
 
 .stickers {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 22px;
-    width: min(100%, 920px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    width: min(100%, 820px);
 }
 
 .sticker {
@@ -710,22 +721,21 @@ code {
     --card-border: rgb(42 35 82 / 0.1);
     position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
     text-align: left;
-    width: clamp(236px, 28vw, 276px);
-    padding: 20px 22px 22px;
+    width: 100%;
+    padding: 14px 18px;
     background: var(--card-bg);
     border: 1.5px solid var(--card-border);
-    border-radius: 22px;
-    box-shadow: 0 5px 0 var(--lip), 0 12px 26px rgb(42 35 82 / 0.08);
-    rotate: var(--tilt);
-    transition: rotate 0.35s var(--ease-back), translate 0.35s var(--ease-back), box-shadow 0.3s var(--ease-out);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--lip), 0 8px 20px rgb(42 35 82 / 0.08);
+    transition: translate 0.3s var(--ease-back), box-shadow 0.25s var(--ease-out);
 }
 
 .sticker:hover {
-    rotate: 0deg;
-    translate: 0 -8px;
+    translate: 0 -4px;
     z-index: 2;
 }
 
@@ -737,13 +747,7 @@ code {
 .sticker--ai {
     --lip: #EA1E79;
     --tile-bg: #FFDCEB;
-    --card-bg: linear-gradient(155deg, #FFFDF9 0%, #FFF1F7 100%);
-    --card-border: rgb(234 30 121 / 0.35);
-    translate: 0 -8px;
-}
-
-.sticker--ai:hover {
-    translate: 0 -16px;
+    --card-border: rgb(234 30 121 / 0.28);
 }
 
 .sticker--oss {
@@ -751,66 +755,22 @@ code {
     --tile-bg: #E2F5E8;
 }
 
-.sticker__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    width: 100%;
-    margin-bottom: 16px;
-}
-
-.sticker__icon-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .sticker__tile {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     background: var(--tile-bg);
     display: grid;
     place-items: center;
     flex-shrink: 0;
 }
 
-.sticker__sparkles {
-    display: block;
-    flex-shrink: 0;
-}
-
-.sticker__arrow {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #F3F4F6;
-    color: #3D3856;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    transition: transform 0.25s var(--ease-out);
-}
-
-.sticker:hover .sticker__arrow {
-    transform: translate(1px, -1px);
-}
-
 .sticker__title {
     font-family: var(--font-round);
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1rem;
     line-height: 1.2;
     color: #1F1938;
-    margin-bottom: 4px;
-}
-
-.sticker__desc {
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 0.9rem;
-    line-height: 1.4;
-    color: #5D5678;
 }
 
 /* ---------- Work ---------- */
@@ -1402,6 +1362,14 @@ html.lenis body {
 }
 
 /* ---------- Small screens ---------- */
+@media (max-width: 720px) {
+    .stickers {
+        grid-template-columns: 1fr;
+        max-width: 310px;
+        gap: 12px;
+    }
+}
+
 @media (max-width: 640px) {
     .site-header {
         inset: 8px 8px auto;
@@ -1422,19 +1390,6 @@ html.lenis body {
         padding: 0.55em 0.4em;
     }
 
-    .sticker {
-        width: 100%;
-        max-width: 310px;
-    }
-
-    .sticker--ai {
-        translate: none;
-    }
-
-    .stickers {
-        gap: 16px;
-    }
-
     .deco:nth-child(n+5) {
         display: none;
     }
@@ -1452,26 +1407,64 @@ html.lenis body {
     z-index: 95;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    font: inherit;
-    font-weight: 700;
-    color: #2A2352;
-    background: #FFD3E8;
-    border: 2px solid #2A2352;
-    border-radius: 999px;
-    box-shadow: 3px 3px 0 #2A2352;
+    justify-content: center;
+    width: clamp(64px, 7.5vw, 84px);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
     cursor: pointer;
+    filter: drop-shadow(3px 4px 0 rgb(42 35 82 / 0.25));
+    transition: transform 0.25s var(--ease-back), filter 0.25s var(--ease-out);
 }
 
-.music-btn:hover { transform: translateY(-2px); }
-.music-btn:focus-visible { outline: 3px solid #6FA8F5; outline-offset: 3px; }
-.music-btn.is-on { background: #FFF09A; }
-.music-btn.is-on .music-btn__icon { animation: bob 1s ease-in-out infinite alternate; }
+.music-btn__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+}
+
+.music-btn__box {
+    clip-path: polygon(0% 0%, 66% 0%, 66% 32%, 77% 32%, 77% 50%, 100% 50%, 100% 100%, 0% 100%);
+}
+
+.music-btn__note {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+
+.music-btn__note--1 {
+    clip-path: polygon(67% 0%, 86% 0%, 86% 24%, 79% 28.5%, 67% 28.5%);
+    transform-origin: 76% 17%;
+}
+
+.music-btn__note--2 {
+    clip-path: polygon(79% 28.5%, 86% 24%, 100% 24%, 100% 50%, 78% 50%);
+    transform-origin: 89% 37%;
+}
+
+.music-btn:hover { transform: scale(1.04); }
+.music-btn:focus-visible { outline: 3px solid #6FA8F5; outline-offset: 4px; }
+.music-btn.is-on {
+    filter: drop-shadow(0 0 10px rgb(255 240 154 / 0.95)) drop-shadow(3px 4px 0 rgb(42 35 82 / 0.35));
+}
+.music-btn.is-on .music-btn__note--1 {
+    animation: music-note-float 1.1s ease-in-out infinite alternate;
+}
+.music-btn.is-on .music-btn__note--2 {
+    animation: music-note-float 1.1s ease-in-out -0.55s infinite alternate;
+}
+
+@keyframes music-note-float {
+    0% { transform: translateY(0) rotate(-4deg); }
+    100% { transform: translateY(-5px) rotate(5deg); }
+}
 
 /* ---------- Roaming butterfly ---------- */
 .bfly {
-    position: fixed;
+    position: absolute;
     left: 0;
     top: 0;
     z-index: 80;

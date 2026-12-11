@@ -5,9 +5,12 @@ export function initReveals() {
     // Hero pieces wait behind the intro until playHero()
     gsap.set('.hero .line__inner', { yPercent: 110 });
     gsap.set('.hero .chip', { '--chip': 0 });
-    gsap.set('.hero .sticker-text .char', { yPercent: 60, scale: 0.4, opacity: 0 });
-    gsap.set(['.hero__hello', '.hero__sub', '.hero__cta'], { y: 24, opacity: 0 });
-    gsap.set('.hero .sticker', { y: 140, opacity: 0, rotation: () => gsap.utils.random(-30, 30) });
+    if (document.querySelector('.hero .sticker-text .char')) {
+        gsap.set('.hero .sticker-text .char', { yPercent: 60, scale: 0.4, opacity: 0 });
+    }
+    const heroFadeTargets = ['.hero__hello', '.hero__sub', '.hero__cta'].filter((s) => document.querySelector(s));
+    if (heroFadeTargets.length) gsap.set(heroFadeTargets, { y: 20, opacity: 0 });
+    gsap.set('.hero .sticker', { y: 48, opacity: 0 });
     gsap.set('.hero .deco', { scale: 0, opacity: 0 });
     const scribble = document.querySelector('.scribble path');
     if (scribble) {
@@ -68,21 +71,26 @@ export function initReveals() {
 
 export function playHero() {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.to('.hero__hello', { y: 0, opacity: 1, duration: 0.6 })
-        .to('.hero .line__inner', { yPercent: 0, duration: 1, stagger: 0.1 }, '<0.05')
-        .to('.hero .sticker-text .char', {
+    if (document.querySelector('.hero__hello')) {
+        tl.to('.hero__hello', { y: 0, opacity: 1, duration: 0.6 });
+    }
+    tl.to('.hero .line__inner', { yPercent: 0, duration: 1, stagger: 0.1 }, '<0.05');
+    if (document.querySelector('.hero .sticker-text .char')) {
+        tl.to('.hero .sticker-text .char', {
             yPercent: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(2.6)', stagger: 0.05,
-        }, '<0.25')
-        .to('.hero .chip', { '--chip': 1, duration: 0.7, ease: 'power3.inOut', stagger: 0.15 }, '<0.2')
-        .to('.scribble path', { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '<0.2')
-        .to(['.hero__sub', '.hero__cta'], { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, '<0.1')
+        }, '<0.25');
+    }
+    tl.to('.hero .chip', { '--chip': 1, duration: 0.7, ease: 'power3.inOut', stagger: 0.15 }, '<0.2');
+    if (document.querySelector('.scribble path')) {
+        tl.to('.scribble path', { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '<0.2');
+    }
+    tl.to(['.hero__sub', '.hero__cta'], { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, '<0.1')
         .to('.hero .sticker', {
             y: 0,
             opacity: 1,
-            rotation: 0,
-            duration: 0.9,
-            ease: 'back.out(1.6)',
-            stagger: 0.12,
+            duration: 0.8,
+            ease: 'back.out(1.4)',
+            stagger: 0.1,
             clearProps: 'transform',
         }, '<0.1')
         .to('.hero .deco', { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(3)', stagger: 0.06 }, '<0.2');
