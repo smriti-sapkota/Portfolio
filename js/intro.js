@@ -3,8 +3,8 @@
 // 220-1090ms:  letters rise smoothly from the bottom in a single unbroken wave (s -> i)
 // 1090-1370ms: brief hold on centered "smriti"
 // 1370-1770ms: letters explode to bold tilted non-overlapping 2x3 positions
-// 1770-2280ms: letters slowly drip/ooze down the screen with slight gravity stretch
-// 2280-2730ms: entire cover slides straight down to reveal the page underneath
+// 1920-2640ms: expanded letters drop downward first (720ms)
+// 2280-2800ms: halfway through the letters' drop, the #C6FEFF bg panel drops top-to-bottom
 
 const ASSET_URLS = [
     'assets/img/s.png',
@@ -23,11 +23,13 @@ const EXPLODE_DELAYS = [0, 70, 20, 80, 30, 55];
 const EXPLODE_ROTATIONS = [-16, 11, -15, 24, -15, -24];
 // Extra horizontal bold factor so narrower letters expand into available space without overlapping
 const BOLD_X = [1.12, 1.04, 1.12, 1.28, 1.16, 1.28];
-const DRIP_START = 1820;
-const DRIP_DELAYS = [60, 110, 45, 0, 30, 10];
-const DRIP_DIST_VH = [0.12, 0.08, 0.14, 0.18, 0.15, 0.20];
-const DRIP_ROTATIONS = [-19, 14, -18, 27, -18, -27];
-const REVEAL_START = 2280;
+const DRIP_START = 1920;
+const DRIP_DURATION = 720;
+const DRIP_DELAYS = [45, 85, 30, 0, 20, 10];
+const DRIP_DIST_VH = [0.52, 0.44, 0.56, 0.64, 0.58, 0.66];
+const DRIP_ROTATIONS = [-21, 15, -20, 28, -19, -28];
+const REVEAL_START = DRIP_START + DRIP_DURATION / 2;
+const REVEAL_DURATION = 520;
 
 // Visible opaque glyph fraction inside each PNG box (measured from assets/img/*.png)
 const VISIBLE_RATIO = [
@@ -281,7 +283,7 @@ export function playIntro({ signal, registerCleanup, onReplayStart, onReplayEnd 
                                 );
                                 activeAnims.push(explodeAnim);
 
-                                // DRIP: giant letters slowly ooze downward with slight vertical stretch
+                                // DROP: expanded letters drop downward first before the background follows
                                 const dripAnim = el.animate(
                                     [
                                         {
@@ -293,7 +295,7 @@ export function playIntro({ signal, registerCleanup, onReplayStart, onReplayEnd 
                                     ],
                                     {
                                         delay: DRIP_START + DRIP_DELAYS[i],
-                                        duration: 460,
+                                        duration: DRIP_DURATION,
                                         easing: 'cubic-bezier(0.32, 0, 0.78, 0.35)',
                                         fill: 'forwards',
                                     }
@@ -301,7 +303,7 @@ export function playIntro({ signal, registerCleanup, onReplayStart, onReplayEnd 
                                 activeAnims.push(dripAnim);
                             });
 
-                            // REVEAL: entire cover slides straight down
+                            // REVEAL: halfway through the letters' drop, the #C6FEFF background drops top-to-bottom
                             const revealAnim = intro.animate(
                                 [
                                     { transform: 'translateY(0%)' },
@@ -309,7 +311,7 @@ export function playIntro({ signal, registerCleanup, onReplayStart, onReplayEnd 
                                 ],
                                 {
                                     delay: REVEAL_START,
-                                    duration: 450,
+                                    duration: REVEAL_DURATION,
                                     easing: 'cubic-bezier(0.45, 0.05, 0.55, 0.95)',
                                     fill: 'forwards',
                                 }
