@@ -1338,7 +1338,12 @@ code {
 html.is-intro .intro {
     display: grid;
     /* Failsafe: if scripts never load, the splash still gets out of the way */
-    animation: intro-failsafe 0.4s 5s forwards;
+    animation: intro-failsafe 0.4s 7s forwards;
+}
+
+html.is-intro-active,
+html.is-intro-active body {
+    overflow: clip;
 }
 
 @keyframes intro-failsafe {
@@ -1350,27 +1355,26 @@ html.is-intro .intro {
 
 .intro__stage {
     position: relative;
-    width: min(100vw, calc(100vh * 1513 / 1039));
-    aspect-ratio: 1513 / 1039;
+    width: clamp(230px, 34vw, 440px);
+    aspect-ratio: 967 / 234;
     will-change: transform;
 }
 
-/* The artwork is sliced into one clipped copy per letter so each can move on its own */
+/* Individual transparent letter PNGs aligned to the "smriti" baseline & kerning */
 .intro__letter {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    will-change: transform;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
 }
 
-.intro__fill {
-    position: absolute;
-    inset: 0;
-    background: #A1FBEF;
-    opacity: 0;
-    pointer-events: none;
-}
+.intro__letter--s  { left: -2.357%; top:  16.972%; width: 21.537%; height:  91.443%; z-index: 4; }
+.intro__letter--m  { left: 17.459%; top:  17.194%; width: 33.475%; height:  89.656%; z-index: 6; }
+.intro__letter--r  { left: 50.743%; top:  13.809%; width: 15.879%; height:  92.490%; z-index: 5; }
+.intro__letter--i1 { left: 59.526%; top: -19.406%; width: 23.257%; height: 127.195%; z-index: 1; }
+.intro__letter--t  { left: 75.021%; top:   7.075%; width: 15.679%; height:  98.845%; z-index: 2; }
+.intro__letter--i2 { left: 83.058%; top: -19.406%; width: 22.763%; height: 127.195%; z-index: 3; }
 
 .intro__skip {
     position: absolute;
