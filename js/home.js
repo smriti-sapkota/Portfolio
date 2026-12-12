@@ -52,12 +52,20 @@ export function mountHome({ skipIntro = false, signal, registerCleanup } = {}) {
             ScrollTrigger.refresh();
         };
 
+        const introOpts = {
+            signal,
+            registerCleanup,
+            onReplayStart: () => lenis?.stop(),
+            onReplayEnd: () => lenis?.start(),
+        };
+
         if (skipIntro) {
             document.documentElement.classList.remove('is-intro');
+            playIntro(introOpts);
             finishHero();
         } else {
             lenis?.stop();
-            playIntro().then(finishHero);
+            playIntro(introOpts).then(finishHero);
         }
     } else {
         document.documentElement.classList.remove('is-intro');

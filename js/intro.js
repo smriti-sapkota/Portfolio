@@ -1,16 +1,35 @@
-// Name splash:
-// 1. Individual letter PNGs ("s", "m", "r", "i", "t", "i") pop in with a staggered
-//    wave-like GSAP bounce and stop cleanly in alignment (no extra swing).
-// 2. Each letter scales up large and slams onto the screen as if colliding with it.
-// 3. The letters drop slowly to the bottom of the screen, collide on top of one
-//    another, and fall off below the viewport.
-// 4. The intro layer wipes away top-to-bottom to reveal the homepage underneath.
+// Name splash timeline (Web Animations API, GPU transform & opacity only):
+// 0-220ms:     empty #C6FEFF screen
+// 220-1090ms:  letters rise smoothly from the bottom in a single unbroken wave (s -> i)
+// 1090-1370ms: brief hold on centered "smriti"
+// 1370-1770ms: letters explode to bold tilted non-overlapping 2x3 positions
+// 1770-2280ms: letters slowly drip/ooze down the screen with slight gravity stretch
+// 2280-2730ms: entire cover slides straight down to reveal the page underneath
 
-const INITIAL_ROTATIONS = [-14, 10, -12, 14, -10, 15];
-const GLYPH_ORIGINS = ['52% 51%', '52% 51%', '52% 53%', '53.5% 54%', '53% 50%', '53.5% 54%'];
-// Alternating left/right tilts when letters slam onto the screen (s,m,r top; i,t,i bottom)
-const SLAM_ROTATIONS = [-14, 10, -13, 13, -11, 14];
-// Visible opaque glyph fraction inside each PNG bounding box (measured from assets/img/*.png)
+const ASSET_URLS = [
+    'assets/img/s.png',
+    'assets/img/m.png',
+    'assets/img/r.png',
+    'assets/img/i.png',
+    'assets/img/t.png',
+];
+
+const FADE_START = 220;
+const FADE_STAGGER = 70;
+const FADE_DURATION = 520;
+const EXPLODE_START = 1370;
+const EXPLODE_DELAYS = [0, 70, 20, 80, 30, 55];
+// Left/right tilts for each letter: s, m, r (top row) and i, t, i (bottom row)
+const EXPLODE_ROTATIONS = [-16, 11, -15, 24, -15, -24];
+// Extra horizontal bold factor so narrower letters expand into available space without overlapping
+const BOLD_X = [1.12, 1.04, 1.12, 1.28, 1.16, 1.28];
+const DRIP_START = 1820;
+const DRIP_DELAYS = [60, 110, 45, 0, 30, 10];
+const DRIP_DIST_VH = [0.12, 0.08, 0.14, 0.18, 0.15, 0.20];
+const DRIP_ROTATIONS = [-19, 14, -18, 27, -18, -27];
+const REVEAL_START = 2280;
+
+// Visible opaque glyph fraction inside each PNG box (measured from assets/img/*.png)
 const VISIBLE_RATIO = [
     { w: 0.826, h: 0.794 }, // s
     { w: 0.945, h: 0.801 }, // m
@@ -20,335 +39,319 @@ const VISIBLE_RATIO = [
     { w: 0.418, h: 0.779 }, // i2
 ];
 
-function waitForImages(images, { onReady, onError, signal }) {
-    let settled = false;
-    let remaining = 0;
-    const cleanups = [];
-
-    const tearDown = () => {
-        for (const fn of cleanups) fn();
-        cleanups.length = 0;
-    };
-
-    const doneOne = () => {
-        if (settled || signal?.aborted) return;
-        remaining -= 1;
-        if (remaining <= 0) {
-            settled = true;
-            tearDown();
-            onReady();
-        }
-    };
-
-    const fail = () => {
-        if (settled) return;
-        settled = true;
-        tearDown();
-        onError();
-    };
-
-    for (const img of images) {
-        if (img.complete && img.naturalWidth > 0) continue;
-        remaining += 1;
-        img.addEventListener('load', doneOne, { once: true });
-        img.addEventListener('error', fail, { once: true });
-        cleanups.push(() => {
-            img.removeEventListener('load', doneOne);
-            img.removeEventListener('error', fail);
-        });
-    }
-
-    if (remaining === 0) {
-        settled = true;
-        onReady();
-    }
-
-    return tearDown;
+function preloadLetterAssets(urls) {
+    return Promise.all(
+        urls.map(
+            (src) =>
+                new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (typeof img.decode === 'function') {
+                            img.decode().then(resolve, resolve);
+                        } else {
+                            resolve();
+                        }
+                    };
+                    img.onerror = () => reject(new Error(`Failed to load ${src}`));
+                    img.src = src;
+                })
+        )
+    );
 }
 
-export function playIntro({ signal, registerCleanup } = {}) {
+export function playIntro({ signal, registerCleanup, onReplayStart, onReplayEnd } = {}) {
     const root = document.documentElement;
     const intro = document.querySelector('.intro');
-    if (!intro || !root.classList.contains('is-intro') || intro.dataset.played === 'true') {
-        return Promise.resolve();
-    }
-    intro.dataset.played = 'true';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Scripts arrived in time, so the CSS failsafe is no longer needed
-    intro.style.animation = 'none';
-    root.classList.add('is-intro-active');
-
-    const stage = intro.querySelector('.intro__stage');
-    const letters = Array.from(intro.querySelectorAll('.intro__letter'));
-    const skip = intro.querySelector('.intro__skip');
-
-    if (!stage || !letters.length) {
-        intro.remove();
+    if (!intro || reduceMotion) {
+        if (intro) intro.style.display = 'none';
         root.classList.remove('is-intro', 'is-intro-active');
         return Promise.resolve();
     }
 
-    // Keep letters hidden until all PNGs load so they never flash un-animated
-    gsap.set(letters, { opacity: 0 });
+    const letters = Array.from(intro.querySelectorAll('.intro__letter'));
+    const stage = intro.querySelector('.intro__stage');
+    if (!stage || letters.length !== 6) {
+        intro.style.display = 'none';
+        root.classList.remove('is-intro', 'is-intro-active');
+        return Promise.resolve();
+    }
 
-    return new Promise((resolve) => {
-        let settled = false;
-        let ctx = null;
-        let onKey = null;
-        let onSkipClick = null;
-        let cancelImages = null;
+    // Scripts arrived in time, so the CSS failsafe is no longer needed
+    intro.style.animation = 'none';
 
-        const finish = () => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            resolve();
-        };
+    let isPlaying = false;
+    let activeAnims = [];
+    let onKey = null;
+    let onReplayClick = null;
+    let assetsReady = null;
 
-        const cleanup = () => {
-            signal?.removeEventListener('abort', finish);
-            cancelImages?.();
-            cancelImages = null;
-            if (onKey) {
-                window.removeEventListener('keydown', onKey);
-                onKey = null;
-            }
-            if (onSkipClick && skip) {
-                skip.removeEventListener('click', onSkipClick);
-                onSkipClick = null;
-            }
-            intro.remove();
-            if (ctx) {
-                ctx.revert();
-                ctx = null;
-            }
-            root.classList.remove('is-intro', 'is-intro-active');
-        };
+    const cancelActive = () => {
+        for (const anim of activeAnims) {
+            try { anim.cancel(); } catch {}
+        }
+        activeAnims = [];
+        if (onKey) {
+            window.removeEventListener('keydown', onKey);
+            onKey = null;
+        }
+    };
 
-        const start = () => {
-            if (settled || signal?.aborted) return;
+    const runSequence = () => {
+        if (isPlaying || signal?.aborted) return Promise.resolve();
+        isPlaying = true;
 
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const baseRects = letters.map((el) => el.getBoundingClientRect());
-            const joltUp = Math.round(vh * 0.045);
-            const joltDown = Math.round(vh * 0.032);
+        // Reset cover and letter inline state before measuring
+        cancelActive();
+        intro.style.display = 'grid';
+        intro.style.transform = '';
+        root.classList.add('is-intro', 'is-intro-active');
+        for (const el of letters) {
+            el.style.opacity = '';
+            el.style.filter = '';
+            el.style.transform = '';
+        }
 
-            // Compute rotated visible glyph dimensions so "s m r" (top) and "i t i" (bottom)
-            // scale big enough to bleed past the borders without ever overlapping each other
-            const baseMetrics = baseRects.map((r, i) => {
-                const visW = r.width * VISIBLE_RATIO[i].w;
-                const visH = r.height * VISIBLE_RATIO[i].h;
-                const rot = SLAM_ROTATIONS[i];
-                const rad = (Math.abs(rot) * Math.PI) / 180;
-                const rw = visW * Math.cos(rad) + visH * Math.sin(rad);
-                const rh = visW * Math.sin(rad) + visH * Math.cos(rad);
-                return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, visH, rot, rw, rh };
+        if (!assetsReady) {
+            const domDecodes = letters.map((el) => {
+                const img = el.querySelector('img');
+                return img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
             });
+            assetsReady = Promise.all([preloadLetterAssets(ASSET_URLS).catch(() => {}), ...domDecodes]);
+        }
 
-            const bleedX = vw * 0.07;
-            const spanW = vw + bleedX * 2;
-            const topSumW = baseMetrics[0].rw + baseMetrics[1].rw + baseMetrics[2].rw;
-            const botSumW = baseMetrics[3].rw + baseMetrics[4].rw + baseMetrics[5].rw;
-            const maxTopH = Math.max(baseMetrics[0].rh, baseMetrics[1].rh, baseMetrics[2].rh);
-            const maxBotH = Math.max(baseMetrics[3].rh, baseMetrics[4].rh, baseMetrics[5].rh);
+        return assetsReady.then(
+            () =>
+                new Promise((resolve) => {
+                    let settled = false;
+                    const settle = () => {
+                        if (settled) return;
+                        settled = true;
+                        isPlaying = false;
+                        signal?.removeEventListener('abort', settle);
+                        intro.style.display = 'none';
+                        cancelActive();
+                        root.classList.remove('is-intro', 'is-intro-active');
+                        resolve();
+                    };
 
-            // Reserve 1.06x headroom for the impact bounce so letters never overlap even at peak scale
-            const topScale = Math.min((vw * 1.06) / topSumW, (vh * 0.58) / maxTopH);
-            const botScale = Math.min((vw * 1.06) / botSumW, (vh * 0.58) / maxBotH);
+                    if (signal?.aborted) {
+                        settle();
+                        return;
+                    }
+                    signal?.addEventListener('abort', settle, { once: true });
 
-            const topWidths = [0, 1, 2].map((i) => baseMetrics[i].rw * topScale);
-            const topHeights = [0, 1, 2].map((i) => baseMetrics[i].rh * topScale);
-            const botWidths = [3, 4, 5].map((i) => baseMetrics[i].rw * botScale);
-            const botHeights = [3, 4, 5].map((i) => baseMetrics[i].rh * botScale);
+                    // Wait two animation frames so frame 0 paints cleanly before the timeline clock starts
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (settled || signal?.aborted || !isPlaying) {
+                                settle();
+                                return;
+                            }
 
-            const topGap = (spanW - (topWidths[0] + topWidths[1] + topWidths[2])) / 2;
-            const botGap = (spanW - (botWidths[0] + botWidths[1] + botWidths[2])) / 2;
-            const topTargetXs = [
-                -bleedX + topWidths[0] / 2,
-                -bleedX + topWidths[0] + topGap + topWidths[1] / 2,
-                vw + bleedX - topWidths[2] / 2,
-            ];
-            const botTargetXs = [
-                -bleedX + botWidths[0] / 2,
-                -bleedX + botWidths[0] + botGap + botWidths[1] / 2,
-                vw + bleedX - botWidths[2] / 2,
-            ];
+                            const vw = window.innerWidth;
+                            const vh = window.innerHeight;
+                            const stageRect = stage.getBoundingClientRect();
+                            const baseRects = letters.map((el) => el.getBoundingClientRect());
 
-            const topAnchorY = Math.min(-vh * 0.03, vh * 0.45 - Math.max(...topHeights));
-            const botAnchorY = Math.max(vh * 1.03, vh * 0.55 + Math.max(...botHeights));
+                            // Compute per-row scale and non-overlapping rotated placements:
+                            // s, m, r across the top; i, t, i across the bottom, bold & tilted left/right
+                            const metrics = baseRects.map((r, i) => {
+                                const visW = r.width * VISIBLE_RATIO[i].w * BOLD_X[i];
+                                const visH = r.height * VISIBLE_RATIO[i].h;
+                                const rot = EXPLODE_ROTATIONS[i];
+                                const rad = (Math.abs(rot) * Math.PI) / 180;
+                                const rw = visW * Math.cos(rad) + visH * Math.sin(rad);
+                                const rh = visW * Math.sin(rad) + visH * Math.cos(rad);
+                                return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, rot, rw, rh };
+                            });
 
-            const geom = baseMetrics.map((m, i) => {
-                const isTopRow = i < 3;
-                const col = isTopRow ? i : i - 3;
-                const targetScale = isTopRow ? topScale : botScale;
-                const targetX = isTopRow ? topTargetXs[col] : botTargetXs[col];
-                const targetY = isTopRow
-                    ? topAnchorY + topHeights[col] / 2
-                    : botAnchorY - botHeights[col] / 2;
+                            const bleedX = vw * 0.11;
+                            const gapMin = vw * 0.018;
+                            const availW = vw + bleedX * 2 - gapMin * 2;
 
-                const slamX = targetX - m.cx;
-                const slamY = targetY - m.cy;
+                            const topSumW = metrics[0].rw + metrics[1].rw + metrics[2].rw;
+                            const botSumW = metrics[3].rw + metrics[4].rw + metrics[5].rw;
+                            const maxTopH = Math.max(metrics[0].rh, metrics[1].rh, metrics[2].rh);
+                            const maxBotH = Math.max(metrics[3].rh, metrics[4].rh, metrics[5].rh);
 
-                const halfH = (m.visH * targetScale) * 0.5;
-                // Bottom row (i, t, i) lands near bottom edge; top row (s, m, r) drops onto it
-                const floorY = (isTopRow ? vh - halfH * 1.28 : vh - halfH * 0.66) - m.cy;
-                const pileX = (vw * (0.24 + col * 0.26)) - m.cx;
-                const fallOffY = vh - m.cy + halfH * 2.4 + 160;
+                            const topScale = Math.min(availW / topSumW, (vh * 0.80) / maxTopH);
+                            const botScale = Math.min(availW / botSumW, (vh * 0.94) / maxBotH);
 
-                return { slamX, slamY, slamRot: m.rot, targetScale, floorY, pileX, fallOffY, isTopRow };
-            });
+                            const topWs = [0, 1, 2].map((i) => metrics[i].rw * topScale);
+                            const topHs = [0, 1, 2].map((i) => metrics[i].rh * topScale);
+                            const topGap = (vw + bleedX * 2 - (topWs[0] + topWs[1] + topWs[2])) / 2;
+                            const topXs = [
+                                -bleedX + topWs[0] / 2,
+                                -bleedX + topWs[0] + topGap + topWs[1] / 2,
+                                vw + bleedX - topWs[2] / 2,
+                            ];
 
-            const bottomLetters = letters.filter((_, i) => !geom[i].isTopRow);
-            const topLetters = letters.filter((_, i) => geom[i].isTopRow);
-            const bottomIdx = (el) => letters.indexOf(el);
-            const topIdx = (el) => letters.indexOf(el);
+                            const botWs = [3, 4, 5].map((i) => metrics[i].rw * botScale);
+                            const botHs = [3, 4, 5].map((i) => metrics[i].rh * botScale);
+                            const botGap = (vw + bleedX * 2 - (botWs[0] + botWs[1] + botWs[2])) / 2;
+                            const botXs = [
+                                -bleedX + botWs[0] / 2,
+                                -bleedX + botWs[0] + botGap + botWs[1] / 2,
+                                vw + bleedX - botWs[2] / 2,
+                            ];
 
-            ctx = gsap.context(() => {
-                // Initial per-character states before the bouncy wave entrance
-                gsap.set(letters, {
-                    scale: 0,
-                    yPercent: 45,
-                    rotation: (i) => INITIAL_ROTATIONS[i % INITIAL_ROTATIONS.length],
-                    opacity: 0,
-                    transformOrigin: (i) => GLYPH_ORIGINS[i % GLYPH_ORIGINS.length],
-                });
+                            const topBottomEdge = vh * 0.485;
+                            const botTopEdge = vh * 0.515;
 
-                // Sequence 1: slow, deliberate wave-like per-character bouncy pop-in; stops cleanly once aligned
-                const popInTl = gsap.timeline();
-                popInTl
-                    .to(letters, {
-                        scale: 1,
-                        yPercent: 0,
-                        rotation: 0,
-                        duration: 1.05,
-                        ease: 'back.out(2)',
-                        stagger: 0.18,
-                    })
-                    .to(letters, {
-                        opacity: 1,
-                        duration: 0.42,
-                        ease: 'power2.out',
-                        stagger: 0.18,
-                    }, 0);
+                            const explodeGeom = metrics.map((m, i) => {
+                                const isTop = i < 3;
+                                const col = isTop ? i : i - 3;
+                                const scale = isTop ? topScale : botScale;
+                                const targetX = isTop ? topXs[col] : botXs[col];
+                                const h = isTop ? topHs[col] : botHs[col];
+                                const targetY = isTop
+                                    ? Math.min(topBottomEdge - h / 2, -vh * 0.08 + h / 2)
+                                    : Math.max(botTopEdge + h / 2, vh * 1.08 - h / 2);
+                                return {
+                                    dx: targetX - m.cx,
+                                    dy: targetY - m.cy,
+                                    rot: m.rot,
+                                    sx: scale * BOLD_X[i],
+                                    sy: scale,
+                                    dripY: vh * DRIP_DIST_VH[i],
+                                    dripRot: DRIP_ROTATIONS[i],
+                                };
+                            });
 
-                // Sequence 2: each letter rushes forward, grows giant, and slams onto the screen
-                const collideTl = gsap.timeline();
-                collideTl
-                    .to(letters, {
-                        x: (i) => geom[i].slamX,
-                        y: (i) => geom[i].slamY,
-                        rotation: (i) => geom[i].slamRot,
-                        scale: (i) => geom[i].targetScale * 1.06,
-                        duration: 0.44,
-                        ease: 'power4.out',
-                        stagger: { each: 0.035, from: 'center' },
-                    })
-                    .to(letters, {
-                        scale: (i) => geom[i].targetScale,
-                        duration: 0.18,
-                        ease: 'back.out(2.2)',
-                        stagger: { each: 0.035, from: 'center' },
-                    }, '-=0.14');
+                            onKey = (e) => {
+                                if (e.key === 'Escape') settle();
+                            };
+                            window.addEventListener('keydown', onKey);
 
-                // Sequence 3: letters drop slowly to the bottom, collide on top of each other, then fall off
-                const dropFallTl = gsap.timeline();
-                dropFallTl
-                    // Bottom row slides/drops down to the bottom edge of the screen
-                    .to(bottomLetters, {
-                        x: (_, el) => geom[bottomIdx(el)].pileX,
-                        y: (_, el) => geom[bottomIdx(el)].floorY,
-                        rotation: (idx) => [-7, 5, -9][idx % 3],
-                        duration: 0.68,
-                        ease: 'power2.in',
-                        stagger: 0.05,
-                    }, 0)
-                    // Top row drops down right on top of the bottom row
-                    .to(topLetters, {
-                        x: (_, el) => geom[topIdx(el)].pileX,
-                        y: (_, el) => geom[topIdx(el)].floorY,
-                        rotation: (idx) => [-14, 9, 15][idx % 3],
-                        duration: 0.72,
-                        ease: 'power2.in',
-                        stagger: 0.05,
-                    }, 0.14)
-                    // Collision jolt: top letters bounce slightly on impact and bottom letters compress/tilt
-                    .to(topLetters, {
-                        y: (_, el) => geom[topIdx(el)].floorY - joltUp,
-                        rotation: (idx) => [-22, 14, 23][idx % 3],
-                        duration: 0.14,
-                        ease: 'power2.out',
-                    }, 0.84)
-                    .to(bottomLetters, {
-                        y: (_, el) => geom[bottomIdx(el)].floorY + joltDown,
-                        rotation: (idx) => [-15, 13, -18][idx % 3],
-                        duration: 0.16,
-                        ease: 'power2.out',
-                    }, 0.84)
-                    .to(topLetters, {
-                        y: (_, el) => geom[topIdx(el)].floorY + 8,
-                        duration: 0.18,
-                        ease: 'power2.in',
-                    }, 0.98)
-                    // Pile collapses and all letters fall off the bottom of the screen
-                    .to(bottomLetters, {
-                        y: (_, el) => geom[bottomIdx(el)].fallOffY,
-                        rotation: (idx) => [-32, 26, -35][idx % 3],
-                        duration: 0.58,
-                        ease: 'power2.in',
-                        stagger: 0.04,
-                    }, 1.2)
-                    .to(topLetters, {
-                        y: (_, el) => geom[topIdx(el)].fallOffY,
-                        rotation: (idx) => [-38, 28, 40][idx % 3],
-                        duration: 0.62,
-                        ease: 'power2.in',
-                        stagger: 0.04,
-                    }, 1.26);
+                            // Smooth single-curve bottom-up wave entrance (no intermediate velocity stops)
+                            const risePx = Math.max(42, Math.round(stageRect.height * 0.6));
 
-                // Sequence 4: top-to-bottom screen reveal after the letters fall away
-                const revealTl = gsap.timeline();
-                revealTl
-                    .to(skip, {
-                        opacity: 0,
-                        pointerEvents: 'none',
-                        duration: 0.15,
-                        ease: 'power2.out',
-                    }, 0)
-                    .to(intro, {
-                        yPercent: 100,
-                        duration: 0.72,
-                        ease: 'expo.inOut',
-                    }, 0);
+                            letters.forEach((el, i) => {
+                                const fadeDelay = FADE_START + i * FADE_STAGGER;
 
-                // Master timeline coordinating all sequences cleanly
-                const masterTl = gsap.timeline({ onComplete: finish });
-                masterTl
-                    .add(popInTl)
-                    .add(collideTl, '+=0.38')
-                    .add(dropFallTl, '+=0.26')
-                    .add(revealTl, '-=0.12');
+                                const opacityAnim = el.animate(
+                                    [{ opacity: 0 }, { opacity: 1 }],
+                                    {
+                                        delay: fadeDelay,
+                                        duration: 240,
+                                        easing: 'ease-out',
+                                        fill: 'both',
+                                    }
+                                );
+                                activeAnims.push(opacityAnim);
 
-                // The overlay is aria-hidden, so keyboard users skip with Esc rather than a focusable button
-                onKey = (e) => { if (e.key === 'Escape') masterTl.progress(1); };
-                onSkipClick = () => masterTl.progress(1);
-                skip?.addEventListener('click', onSkipClick, { once: true });
-                window.addEventListener('keydown', onKey);
-            }, intro);
-        };
+                                const waveAnim = el.animate(
+                                    [
+                                        {
+                                            transform: `translate(0px, ${risePx}px) rotate(0deg) scale(0.88, 0.88)`,
+                                        },
+                                        {
+                                            transform: 'translate(0px, 0px) rotate(0deg) scale(1, 1)',
+                                        },
+                                    ],
+                                    {
+                                        delay: fadeDelay,
+                                        duration: FADE_DURATION,
+                                        easing: 'cubic-bezier(0.22, 1.32, 0.36, 1)',
+                                        fill: 'both',
+                                    }
+                                );
+                                activeAnims.push(waveAnim);
 
-        if (signal?.aborted) {
-            finish();
+                                // EXPLODE (same transform order: translate, rotate, scale)
+                                const g = explodeGeom[i];
+
+                                const explodeAnim = el.animate(
+                                    [
+                                        {
+                                            transform: 'translate(0px, 0px) rotate(0deg) scale(1, 1)',
+                                        },
+                                        {
+                                            transform: `translate(${g.dx}px, ${g.dy}px) rotate(${g.rot}deg) scale(${g.sx}, ${g.sy})`,
+                                        },
+                                    ],
+                                    {
+                                        delay: EXPLODE_START + EXPLODE_DELAYS[i],
+                                        duration: 320,
+                                        easing: 'cubic-bezier(0.7, 0, 0.2, 1)',
+                                        fill: 'forwards',
+                                    }
+                                );
+                                activeAnims.push(explodeAnim);
+
+                                // DRIP: giant letters slowly ooze downward with slight vertical stretch
+                                const dripAnim = el.animate(
+                                    [
+                                        {
+                                            transform: `translate(${g.dx}px, ${g.dy}px) rotate(${g.rot}deg) scale(${g.sx}, ${g.sy})`,
+                                        },
+                                        {
+                                            transform: `translate(${g.dx}px, ${g.dy + g.dripY}px) rotate(${g.dripRot}deg) scale(${g.sx * 0.97}, ${g.sy * 1.08})`,
+                                        },
+                                    ],
+                                    {
+                                        delay: DRIP_START + DRIP_DELAYS[i],
+                                        duration: 460,
+                                        easing: 'cubic-bezier(0.32, 0, 0.78, 0.35)',
+                                        fill: 'forwards',
+                                    }
+                                );
+                                activeAnims.push(dripAnim);
+                            });
+
+                            // REVEAL: entire cover slides straight down
+                            const revealAnim = intro.animate(
+                                [
+                                    { transform: 'translateY(0%)' },
+                                    { transform: 'translateY(100%)' },
+                                ],
+                                {
+                                    delay: REVEAL_START,
+                                    duration: 450,
+                                    easing: 'cubic-bezier(0.45, 0.05, 0.55, 0.95)',
+                                    fill: 'forwards',
+                                }
+                            );
+                            activeAnims.push(revealAnim);
+
+                            revealAnim.finished.then(settle, settle);
+                        });
+                    });
+                })
+        );
+    };
+
+    // Clicking non-interactive parts of the page replays the intro
+    onReplayClick = (e) => {
+        if (isPlaying || signal?.aborted) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (e.target.closest('a, button, input, textarea, select, label, video, [role="button"], .music, .site-header')) {
             return;
         }
-        signal?.addEventListener('abort', finish, { once: true });
-        registerCleanup?.(() => {
-            if (!settled) {
-                settled = true;
-                cleanup();
-            }
+        onReplayStart?.();
+        runSequence().then(() => {
+            if (!signal?.aborted) onReplayEnd?.();
         });
+    };
+    document.addEventListener('click', onReplayClick, { signal });
 
-        cancelImages = waitForImages(letters, { onReady: start, onError: finish, signal });
+    registerCleanup?.(() => {
+        isPlaying = false;
+        cancelActive();
+        if (onReplayClick) {
+            document.removeEventListener('click', onReplayClick);
+            onReplayClick = null;
+        }
+        intro.style.display = 'none';
+        root.classList.remove('is-intro', 'is-intro-active');
     });
+
+    if (!root.classList.contains('is-intro')) {
+        intro.style.display = 'none';
+        return Promise.resolve();
+    }
+
+    return runSequence();
 }

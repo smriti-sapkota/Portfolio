@@ -1331,14 +1331,14 @@ code {
     display: none;
     place-items: center;
     overflow: hidden;
-    background-color: #A1FBEF;
-    /* matches greenblue.png */
+    background-color: #C6FEFF;
+    will-change: transform;
 }
 
 html.is-intro .intro {
     display: grid;
     /* Failsafe: if scripts never load, the splash still gets out of the way */
-    animation: intro-failsafe 0.4s 7s forwards;
+    animation: intro-failsafe 0.4s 4s forwards;
 }
 
 html.is-intro-active,
@@ -1355,15 +1355,16 @@ html.is-intro-active body {
 
 .intro__stage {
     position: relative;
-    width: clamp(230px, 34vw, 440px);
+    width: clamp(150px, 29vw, 640px);
     aspect-ratio: 967 / 234;
-    will-change: transform;
 }
 
-/* Individual transparent letter PNGs aligned to the "smriti" baseline & kerning */
+/* Individual letter wrappers positioned tightly in one centered row */
 .intro__letter {
     position: absolute;
-    max-width: none;
+    transform-origin: center;
+    opacity: 0;
+    backface-visibility: hidden;
     pointer-events: none;
     user-select: none;
     will-change: transform, opacity;
@@ -1376,19 +1377,12 @@ html.is-intro-active body {
 .intro__letter--t  { left: 75.021%; top:   7.075%; width: 15.679%; height:  98.845%; z-index: 2; }
 .intro__letter--i2 { left: 83.058%; top: -19.406%; width: 22.763%; height: 127.195%; z-index: 3; }
 
-.intro__skip {
-    position: absolute;
-    right: 20px;
-    bottom: 20px;
-    font-family: var(--font-pixel);
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--ink);
-    background: var(--white);
-    border: 2px solid var(--ink);
-    padding: 6px 12px;
-    cursor: pointer;
-    box-shadow: 3px 3px 0 var(--ink);
+.intro__glyph {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
 }
 
 /* ---------- Pointer sparkles ---------- */
