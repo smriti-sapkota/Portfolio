@@ -657,16 +657,8 @@ code {
 
 .hero {
     overflow: clip;
-    gap: clamp(16px, 2.8svh, 34px);
-    padding: clamp(76px, 10svh, 104px) var(--gutter) clamp(12px, 2.2svh, 28px);
-}
-
-.hero__stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(22px, 4vw, 34px);
-    width: min(100%, 1140px);
+    gap: clamp(14px, 2.5svh, 28px);
+    padding: clamp(72px, 9.5svh, 96px) var(--gutter) clamp(10px, 2svh, 24px);
 }
 
 .hero__inner {
@@ -678,15 +670,15 @@ code {
 }
 
 .hero__hello {
-    font-size: clamp(0.86rem, 1.6svh, 1.02rem);
-    margin-bottom: clamp(8px, 1.5svh, 16px);
+    font-size: clamp(0.88rem, 1.65svh, 1.05rem);
+    margin-bottom: clamp(8px, 1.6svh, 16px);
 }
 
 .hero__title {
     font-family: var(--font-round);
     font-weight: 500;
-    font-size: clamp(1.52rem, min(0.85rem + 3.2vw, 7svh), 3.7rem);
-    line-height: 1.16;
+    font-size: clamp(1.8rem, min(1.2rem + 3.6vw, 7.8svh), 4.4rem);
+    line-height: 1.18;
     letter-spacing: -0.01em;
 }
 
@@ -695,7 +687,7 @@ code {
 }
 
 .hero__title .sticker-text {
-    font-size: 1.22em;
+    font-size: 1.25em;
     vertical-align: -0.06em;
 }
 
@@ -724,15 +716,15 @@ code {
 }
 
 .hero__sub {
-    max-width: 37rem;
+    max-width: 42rem;
     margin-top: clamp(10px, 1.8svh, 20px);
-    font-size: clamp(0.95rem, min(0.88rem + 0.3vw, 2.35svh), 1.18rem);
-    line-height: 1.5;
+    font-size: clamp(0.95rem, min(0.88rem + 0.35vw, 2.45svh), 1.24rem);
+    line-height: 1.46;
     color: var(--ink-soft);
-    background: rgb(255 255 255 / 0.86);
+    background: rgb(255 255 255 / 0.78);
     border: 1.5px solid rgb(42 35 82 / 0.08);
     border-radius: 10px;
-    padding: clamp(8px, 1.1svh, 12px) 16px;
+    padding: clamp(6px, 1.1svh, 10px) 18px;
 }
 
 .hero__cta {
@@ -740,7 +732,7 @@ code {
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
-    margin-top: clamp(14px, 2.2svh, 24px);
+    margin-top: clamp(12px, 2svh, 22px);
 }
 
 .hero__cta .btn {
@@ -748,68 +740,11 @@ code {
     padding: 0.8em 1.45em;
 }
 
-.polaroid.hero__photo {
-    width: min(78vw, 290px);
-    margin-top: 4px;
-    padding: clamp(10px, 1.5svh, 14px) clamp(10px, 1.5svh, 14px) clamp(8px, 1.2svh, 10px);
-    rotate: 2deg;
-    box-shadow: 9px 9px 0 var(--pink);
-    transition: transform 0.35s var(--ease-back), rotate 0.35s var(--ease-back), box-shadow 0.3s var(--ease-out);
-}
-
-.polaroid.hero__photo:hover {
-    transform: translate(-3px, -4px);
-    rotate: 0deg;
-    box-shadow: 12px 12px 0 var(--pink);
-}
-
-.polaroid.hero__photo img {
-    border-radius: 3px;
-}
-
-.polaroid.hero__photo figcaption {
-    font-size: clamp(1.2rem, 2.4svh, 1.5rem);
-    padding-top: 4px;
-}
-
-@media (min-width: 880px) {
-    .hero__stage {
-        display: grid;
-        grid-template-columns: minmax(0, 1.42fr) minmax(240px, 0.78fr);
-        align-items: center;
-        gap: clamp(24px, 3.8vw, 56px);
-    }
-
-    .hero__inner {
-        align-items: flex-start;
-        text-align: left;
-    }
-
-    .hero__title {
-        font-size: clamp(1.75rem, min(0.88rem + 2.25vw, 7svh), 3.7rem);
-    }
-
-    .hero__sub {
-        text-align: left;
-    }
-
-    .hero__cta {
-        justify-content: flex-start;
-    }
-
-    .polaroid.hero__photo {
-        width: clamp(240px, min(31vw, 56svh), 400px);
-        margin-top: 0;
-        justify-self: end;
-        rotate: 2.5deg;
-    }
-}
-
 .stickers {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(14px, 2vw, 22px);
-    width: min(100%, 1140px);
+    width: min(100%, 980px);
 }
 
 .sticker {
@@ -3093,14 +3028,6 @@ html[data-theme="dark"] .polaroid {
     background: #1A122E;
     border-color: #8E70D4;
     box-shadow: 8px 8px 0 #8F52E0;
-}
-
-html[data-theme="dark"] .polaroid.hero__photo {
-    box-shadow: 9px 9px 0 #D458A8;
-}
-
-html[data-theme="dark"] .polaroid.hero__photo:hover {
-    box-shadow: 12px 12px 0 #F06BC0;
 }
 
 html[data-theme="dark"] .polaroid img {

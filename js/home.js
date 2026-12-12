@@ -7,7 +7,6 @@ import { initReveals, playHero } from './reveal.js';
 import { initNav } from './nav.js';
 import { initDecor } from './decor.js';
 import { initMarquee } from './marquee.js';
-import { initButterfly } from './butterfly.js';
 
 export function mountHome({ skipIntro = false, signal, registerCleanup } = {}) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +47,6 @@ export function mountHome({ skipIntro = false, signal, registerCleanup } = {}) {
             if (signal?.aborted) return;
             lenis?.start();
             playHero();
-            initButterfly({ signal });
             ScrollTrigger.refresh();
         };
 
