@@ -1,5 +1,5 @@
 // Global persistent Dark Mode controller across all pages and soft navigations.
-// Uses moon.png for the persistent theme toggle and wakes owl.png in night mode.
+// Uses moon.png for the persistent theme toggle.
 const GLOBAL_KEY = '__portfolioTheme';
 const STORAGE_KEY = 'portfolio-theme';
 const DARK_THEME_COLOR = '#120B24';
@@ -156,27 +156,6 @@ export function initTheme() {
         vid.addEventListener('ended', onVideoEnded);
     });
 
-    // Cute night owl companion (revealed in dark mode)
-    const owlWrap = document.createElement('div');
-    owlWrap.className = 'night-owl';
-    owlWrap.innerHTML = `
-        <span class="night-owl__bubble" role="status" aria-live="polite">hoo~ coding late? ♡</span>
-        <button class="night-owl__btn" type="button" aria-label="Night owl companion">
-            <img src="${base}assets/img/pixel_art/owl.png" alt="" width="1037" height="1517" decoding="async">
-        </button>
-    `;
-
-    let owlTimer = null;
-    const owlBtn = owlWrap.querySelector('.night-owl__btn');
-    owlBtn.addEventListener('click', () => {
-        owlWrap.classList.add('is-speaking');
-        owlWrap.classList.remove('is-hop');
-        void owlWrap.offsetWidth;
-        owlWrap.classList.add('is-hop');
-        clearTimeout(owlTimer);
-        owlTimer = setTimeout(() => owlWrap.classList.remove('is-speaking', 'is-hop'), 2600);
-    });
-
     function syncMeta() {
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
@@ -213,10 +192,6 @@ export function initTheme() {
             videoB.pause();
             if (!isDark) resetVideos();
         }
-        owlWrap.hidden = !isDark;
-        if (!isDark) {
-            owlWrap.classList.remove('is-speaking', 'is-hop');
-        }
         syncMeta();
     }
 
@@ -237,10 +212,6 @@ export function initTheme() {
                 document.body.appendChild(btn);
             }
         }
-
-        if (document.body && (!owlWrap.isConnected || owlWrap.parentElement !== document.body)) {
-            document.body.appendChild(owlWrap);
-        }
     }
 
     function setTheme(next) {
@@ -258,7 +229,6 @@ export function initTheme() {
 
     const api = {
         btn,
-        owl: owlWrap,
         darkBg,
         getTheme: () => current,
         setTheme,
