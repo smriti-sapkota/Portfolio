@@ -35,6 +35,127 @@ export function initTheme() {
     btn.type = 'button';
     btn.innerHTML = `<img class="theme-btn__moon" src="${base}assets/img/pixel_art/moon.png" alt="" width="466" height="431" decoding="async">`;
 
+    // Persistent dark-mode video backdrop (dual players for seamless crossfade looping)
+    const darkBg = document.createElement('div');
+    darkBg.className = 'dark-bg';
+    darkBg.setAttribute('aria-hidden', 'true');
+    const videoSrc = `${base}assets/video/coolbg.mp4`;
+    darkBg.innerHTML = `
+        <video class="dark-bg__video is-active" src="${videoSrc}" muted playsinline preload="auto"></video>
+        <video class="dark-bg__video is-standby" src="${videoSrc}" muted playsinline preload="auto"></video>
+    `;
+    const [videoA, videoB] = darkBg.querySelectorAll('.dark-bg__video');
+    videoA.muted = true;
+    videoB.muted = true;
+
+    // Loop only within 0..13.8s so the dark tail after 14s is never shown
+    const LOOP_END_SEC = 13.8;
+    const CROSSFADE_SEC = 1.2;
+    let activeVid = videoA;
+    let standbyVid = videoB;
+    let fadeRaf = null;
+    let fadeStart = 0;
+    let fading = false;
+
+    function stopFade() {
+        if (fadeRaf) {
+            cancelAnimationFrame(fadeRaf);
+            fadeRaf = null;
+        }
+        fading = false;
+    }
+
+    function resetVideos() {
+        stopFade();
+        activeVid = videoA;
+        standbyVid = videoB;
+        try { videoA.currentTime = 0; } catch {}
+        try { videoB.currentTime = 0; } catch {}
+        videoA.className = 'dark-bg__video is-active';
+        videoB.className = 'dark-bg__video is-standby';
+        videoA.style.opacity = '1';
+        videoB.style.opacity = '0';
+    }
+
+    function completeSwap() {
+        stopFade();
+        const prev = activeVid;
+        activeVid = standbyVid;
+        standbyVid = prev;
+
+        activeVid.className = 'dark-bg__video is-active';
+        activeVid.style.opacity = '1';
+
+        standbyVid.pause();
+        try { standbyVid.currentTime = 0; } catch {}
+        standbyVid.className = 'dark-bg__video is-standby';
+        standbyVid.style.opacity = '0';
+    }
+
+    function startCrossfade() {
+        if (fading || current !== 'dark') return;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) return;
+
+        fading = true;
+        try { standbyVid.currentTime = 0; } catch {}
+        standbyVid.style.opacity = '0';
+        standbyVid.play().catch(() => {});
+        fadeStart = performance.now();
+        const fadeMs = 1000;
+
+        const step = (now) => {
+            if (!fading || current !== 'dark') return;
+            if (standbyVid.readyState < 2) {
+                if (activeVid.currentTime >= LOOP_END_SEC) {
+                    completeSwap();
+                    return;
+                }
+                fadeStart = now;
+                fadeRaf = requestAnimationFrame(step);
+                return;
+            }
+            const t = Math.min(1, (now - fadeStart) / fadeMs);
+            standbyVid.style.opacity = t.toFixed(3);
+            if (t >= 1 || activeVid.currentTime >= 13.95) {
+                completeSwap();
+            } else {
+                fadeRaf = requestAnimationFrame(step);
+            }
+        };
+        fadeRaf = requestAnimationFrame(step);
+    }
+
+    function onTimeUpdate(e) {
+        if (e.currentTarget !== activeVid || current !== 'dark') return;
+        const limit = Number.isFinite(activeVid.duration) ? Math.min(LOOP_END_SEC, activeVid.duration) : LOOP_END_SEC;
+        if (!fading && activeVid.currentTime >= limit) {
+            try { standbyVid.currentTime = 0; } catch {}
+            standbyVid.play().catch(() => {});
+            completeSwap();
+            return;
+        }
+        if (!fading && activeVid.currentTime >= limit - CROSSFADE_SEC) {
+            startCrossfade();
+        }
+    }
+
+    function onVideoEnded(e) {
+        if (e.currentTarget !== activeVid || current !== 'dark') return;
+        if (fading) {
+            completeSwap();
+        } else {
+            try { standbyVid.currentTime = 0; } catch {}
+            standbyVid.play().catch(() => {});
+            completeSwap();
+        }
+    }
+
+    [videoA, videoB].forEach((vid) => {
+        vid.addEventListener('timeupdate', onTimeUpdate);
+        vid.addEventListener('ended', onVideoEnded);
+    });
+
     // Cute night owl companion (revealed in dark mode)
     const owlWrap = document.createElement('div');
     owlWrap.className = 'night-owl';
@@ -76,12 +197,22 @@ export function initTheme() {
 
     function syncUI() {
         const isDark = current === 'dark';
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         document.documentElement.dataset.theme = current;
         btn.classList.toggle('is-dark', isDark);
         btn.setAttribute('aria-pressed', String(isDark));
         const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
         btn.setAttribute('aria-label', label);
         btn.title = label;
+        darkBg.hidden = !isDark;
+        if (isDark && !reduceMotion) {
+            activeVid.play().catch(() => {});
+        } else {
+            stopFade();
+            videoA.pause();
+            videoB.pause();
+            if (!isDark) resetVideos();
+        }
         owlWrap.hidden = !isDark;
         if (!isDark) {
             owlWrap.classList.remove('is-speaking', 'is-hop');
@@ -90,6 +221,10 @@ export function initTheme() {
     }
 
     function mountControls() {
+        if (document.body && (!darkBg.isConnected || darkBg.parentElement !== document.body)) {
+            document.body.prepend(darkBg);
+        }
+
         const header = document.querySelector('.site-header');
         if (header) {
             btn.classList.remove('theme-btn--floating');
@@ -124,6 +259,7 @@ export function initTheme() {
     const api = {
         btn,
         owl: owlWrap,
+        darkBg,
         getTheme: () => current,
         setTheme,
         toggle: () => setTheme(current === 'dark' ? 'light' : 'dark'),
