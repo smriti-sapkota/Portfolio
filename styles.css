@@ -2936,6 +2936,10 @@ html[data-theme="dark"] body::before {
     background-image: linear-gradient(180deg, rgb(9 5 18 / 0.42) 0%, rgb(16 9 32 / 0.54) 55%, rgb(7 4 14 / 0.68) 100%);
 }
 
+html[data-theme="dark"] [data-scroll-snake] {
+    display: none !important;
+}
+
 html[data-theme="dark"] code {
     background: #2A1E4D;
     color: #F4ECFF;
